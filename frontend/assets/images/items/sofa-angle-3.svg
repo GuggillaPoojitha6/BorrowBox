@@ -1,0 +1,8 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#EBF5F1"/>
+  <rect x="120" y="120" width="560" height="360" rx="24" fill="#159D87"/>
+  <path d="M160 180 H640 M160 250 H640 M160 320 H640 M160 390 H640" stroke="#1D9E88" stroke-width="8" opacity="0.4"/>
+  <rect x="275" y="205" width="250" height="190" rx="18" fill="#FFFFFF" opacity="0.92"/>
+  <text x="400" y="285" font-family="Arial" font-weight="bold" font-size="26" fill="#172B3A" text-anchor="middle">Breathable Linen Fabric</text>
+  <text x="400" y="325" font-family="Arial" font-size="18" fill="#5D6B71" text-anchor="middle">Stain-resistant • Freshly steam-cleaned</text>
+</svg>

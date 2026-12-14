@@ -1,0 +1,19 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5F8F7"/><stop offset="72%" stop-color="#EBF0EE"/><stop offset="72%" stop-color="#D7DFE0"/><stop offset="100%" stop-color="#C4CFD0"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#E7ECEE"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="505" rx="180" ry="22" fill="#000" opacity="0.12"/>
+  <rect x="255" y="110" width="290" height="390" rx="18" fill="url(#body)" stroke="#CFD8DA" stroke-width="3"/>
+  <line x1="255" y1="185" x2="545" y2="185" stroke="#D5DFE1" stroke-width="2"/>
+  <rect x="278" y="132" width="85" height="34" rx="6" fill="#F0F4F5" stroke="#CFD8DA"/>
+  <circle cx="400" cy="148" r="18" fill="#E3EAEB" stroke="#9AA8AC" stroke-width="3"/>
+  <rect x="448" y="132" width="74" height="32" rx="6" fill="#172B3A"/>
+  <text x="485" y="153" font-family="Arial" font-size="14" fill="#35D0B6" text-anchor="middle">45 MIN</text>
+  <circle cx="400" cy="340" r="106" fill="#CBD5D8" stroke="#96A4A8" stroke-width="5"/>
+  <circle cx="400" cy="340" r="82" fill="#233746"/>
+  <circle cx="400" cy="340" r="68" fill="#159D87" opacity="0.22"/>
+  <path d="M350 300 A65 65 0 0 1 445 295" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <rect x="485" y="318" width="14" height="44" rx="5" fill="#7D8C91"/>
+</svg>

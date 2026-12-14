@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div class="auth-split">
+    <section class="auth-hero">
+      <div class="mint-circle" style="width:240px;height:240px;top:-60px;right:-60px;opacity:0.75"></div>
+      <div class="auth-hero-content">
+        <a href="home.html" class="brand">
+          <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
+          <span>BorrowBox</span>
+        </a>
+        <h1>Join BorrowBox</h1>
+        <div class="auth-tagline">One Account • Owner & Borrower</div>
+        <p class="auth-desc">List unused household products or borrow what you need nearby — all from one account.</p>
+      </div>
+      <div class="auth-illustration" id="exchange-illustration"></div>
+    </section>
+
+    <section class="auth-form-panel">
+      <div class="auth-card">
+        <h2>Create Account</h2>
+        <p class="subtitle">Start sharing and borrowing in your city in under a minute.</p>
+
+        <div id="register-alert" class="alert alert-error" style="display:none"></div>
+
+        <form id="register-form">
+          <div class="form-group">
+            <label class="form-label" for="fullName">Full name</label>
+            <input class="form-control" id="fullName" type="text" required minlength="2" placeholder="Aarav Mehta">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" id="email" type="email" required placeholder="aarav@example.com">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mobileNumber">Mobile number</label>
+            <input class="form-control" id="mobileNumber" type="tel" required placeholder="+91 9876543210">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <input class="form-control" id="password" type="password" required minlength="6" placeholder="Min 6 characters">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="confirmPassword">Confirm password</label>
+              <input class="form-control" id="confirmPassword" type="password" required minlength="6" placeholder="Re-enter password">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="acceptTerms" required>
+              <span>I accept the BorrowBox <strong>Terms and Conditions</strong> and peer-to-peer meetup guidelines.</span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="register-submit-btn">Create Account</button>
+        </form>
+
+        <p style="text-align:center;margin-top:20px;color:var(--text-secondary);font-size:0.92rem">
+          Already have an account? <a href="login.html" style="color:var(--accent);font-weight:700">Sign In</a>
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/pages/register.js"></script>
+</body>
+</html>

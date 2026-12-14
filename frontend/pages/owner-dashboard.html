@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <span class="badge badge-mint">Owner Workspace</span>
+          <h1 class="page-title" style="margin-top:6px" id="owner-welcome">Welcome back</h1>
+          <p class="page-subtitle">Track your listed items, incoming rental requests, and completed handovers.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="list-item.html" class="btn btn-primary"><i data-lucide="plus" style="width:17px;height:17px"></i> List a New Item</a>
+          <a href="my-listings.html" class="btn btn-outline">View My Listings</a>
+          <a href="booking-requests.html" class="btn btn-mint">Booking Requests</a>
+          <a href="booking-history.html" class="btn btn-secondary">Booking History</a>
+        </div>
+      </div>
+
+      <div class="grid-3" id="owner-stats-grid" style="margin-bottom:28px">
+        <div class="spinner-wrap" style="grid-column:1/-1"><div class="spinner"></div><span>Loading dashboard...</span></div>
+      </div>
+
+      <div class="card">
+        <div class="page-header" style="margin-bottom:16px">
+          <div>
+            <h2 style="margin:0;font-size:1.25rem">Recent Booking Activity</h2>
+            <p class="page-subtitle">Latest requests and updates on your listings</p>
+          </div>
+          <a href="booking-requests.html" class="btn btn-outline btn-sm">Manage All Requests</a>
+        </div>
+        <div id="owner-recent-activity"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="../js/pages/owner-dashboard.js"></script>
+</body>
+</html>

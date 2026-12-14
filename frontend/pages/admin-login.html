@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body class="mint-bg-canvas">
+  <div class="mint-circle" style="width:280px;height:280px;top:-70px;left:-70px;opacity:0.7"></div>
+  <main class="centered-stage" style="min-height:100vh">
+    <div class="location-card" style="max-width:440px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <span class="brand-mark"><i data-lucide="shield-check" style="width:20px;height:20px"></i></span>
+        <div>
+          <span class="badge badge-dark">Restricted Portal</span>
+          <h1 class="page-title" style="font-size:1.55rem;margin-top:4px">BorrowBox Admin Login</h1>
+        </div>
+      </div>
+      <p class="page-subtitle">Sign in with an Administrator account to manage users, listings, bookings, and disputes.</p>
+
+      <div id="admin-login-alert" class="alert alert-error" style="display:none;margin-top:16px"></div>
+
+      <form id="admin-login-form" style="margin-top:20px">
+        <div class="form-group">
+          <label class="form-label" for="admin-email">Admin Email</label>
+          <input class="form-control" id="admin-email" type="email" required placeholder="admin@borrowbox.local">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="admin-password">Password</label>
+          <input class="form-control" id="admin-password" type="password" required placeholder="Enter admin password">
+        </div>
+        <button type="submit" class="btn btn-dark btn-block btn-lg" id="admin-login-btn">Sign In to Admin Dashboard</button>
+      </form>
+
+      <div style="text-align:center;margin-top:18px">
+        <a href="login.html" style="font-size:0.86rem;color:var(--accent);font-weight:600">← Return to Member Sign In</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/pages/admin-login.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#F8FAF9"/>
+  <circle cx="400" cy="280" r="140" fill="#E1F5EF"/>
+  <path d="M335 285 L380 330 L470 230" fill="none" stroke="#159D87" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="400" y="470" font-family="Arial" font-weight="bold" font-size="24" fill="#172B3A" text-anchor="middle">Sanitized &amp; Ready for Hyderabad Pickup</text>
+</svg>

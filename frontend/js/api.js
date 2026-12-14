@@ -1,0 +1,78 @@
+// Centralized Fetch API client with JWT injection and consistent error handling.
+window.api = (function () {
+  function getBaseUrl() {
+    return window.BORROWBOX_CONFIG.API_BASE_URL;
+  }
+
+  function getToken() {
+    return localStorage.getItem('bb_token');
+  }
+
+  function resolveAssetUrl(path) {
+    if (!path) return '';
+    if (path.startsWith('http://') || path.startsWith('https://') || path.startsWith('data:')) {
+      return path;
+    }
+    return window.BORROWBOX_CONFIG.BACKEND_ORIGIN + (path.startsWith('/') ? path : '/' + path);
+  }
+
+  async function request(endpoint, options = {}) {
+    const url = endpoint.startsWith('http') ? endpoint : getBaseUrl() + endpoint;
+    const headers = Object.assign({}, options.headers || {});
+    const token = getToken();
+
+    if (token) {
+      headers['Authorization'] = 'Bearer ' + token;
+    }
+
+    if (!(options.body instanceof FormData) && options.body !== undefined && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    let response;
+    try {
+      response = await fetch(url, Object.assign({}, options, { headers }));
+    } catch (networkErr) {
+      throw new Error('Unable to connect to BorrowBox backend at ' + getBaseUrl() + '. Ensure the Spring Boot server is running.');
+    }
+
+    let payload = null;
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      payload = await response.json().catch(() => null);
+    }
+
+    if (response.status === 401) {
+      const isAuthEndpoint = endpoint.includes('/auth/login') || endpoint.includes('/auth/register');
+      if (!isAuthEndpoint && token) {
+        localStorage.removeItem('bb_token');
+        localStorage.removeItem('bb_user');
+        if (!window.location.pathname.endsWith('login.html') && !window.location.pathname.endsWith('admin-login.html')) {
+          const prefix = window.location.pathname.includes('/pages/') ? '' : 'pages/';
+          window.location.href = prefix + 'login.html?expired=1';
+        }
+      }
+      throw new Error((payload && payload.message) || 'Authentication required');
+    }
+
+    if (!response.ok || (payload && payload.success === false)) {
+      const errMsg = (payload && payload.message) || ('Request failed (' + response.status + ')');
+      const err = new Error(errMsg);
+      err.status = response.status;
+      err.errors = payload && payload.errors ? payload.errors : null;
+      throw err;
+    }
+
+    return payload ? payload.data : null;
+  }
+
+  return {
+    resolveAssetUrl,
+    get: (ep) => request(ep, { method: 'GET' }),
+    post: (ep, body) => request(ep, { method: 'POST', body: body !== undefined ? JSON.stringify(body) : undefined }),
+    put: (ep, body) => request(ep, { method: 'PUT', body: body !== undefined ? JSON.stringify(body) : undefined }),
+    patch: (ep, body) => request(ep, { method: 'PATCH', body: body !== undefined ? JSON.stringify(body) : undefined }),
+    delete: (ep) => request(ep, { method: 'DELETE' }),
+    upload: (ep, formData, method = 'POST') => request(ep, { method, body: formData })
+  };
+})();

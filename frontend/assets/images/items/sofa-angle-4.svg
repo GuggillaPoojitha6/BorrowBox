@@ -1,0 +1,7 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#F6F8F7"/>
+  <rect x="150" y="190" width="500" height="220" rx="16" fill="#E1F5EF" stroke="#159D87" stroke-width="4" stroke-dasharray="10 8"/>
+  <line x1="150" y1="450" x2="650" y2="450" stroke="#172B3A" stroke-width="4"/>
+  <text x="400" y="485" font-family="Arial" font-weight="bold" font-size="22" fill="#172B3A" text-anchor="middle">Width: 210 cm (82 in) • 3-Seater</text>
+  <text x="400" y="305" font-family="Arial" font-weight="bold" font-size="24" fill="#107E6C" text-anchor="middle">Depth: 88 cm • Height: 82 cm</text>
+</svg>

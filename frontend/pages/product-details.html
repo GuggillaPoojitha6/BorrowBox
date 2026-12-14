@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <a href="home.html" class="btn btn-outline btn-sm"><i data-lucide="arrow-left" style="width:15px;height:15px"></i> Back to listings</a>
+        <button type="button" class="btn btn-outline btn-sm" id="detail-fav-btn" style="display:none">
+          <i data-lucide="heart" style="width:15px;height:15px"></i> <span>Save to Favourites</span>
+        </button>
+      </div>
+
+      <div id="product-details-root">
+        <div class="spinner-wrap"><div class="spinner"></div><span>Loading product details...</span></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Contact Owner Modal -->
+  <div class="modal-backdrop" id="contact-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Contact Owner for Meetup</h3>
+        <button type="button" class="icon-btn" id="close-contact-modal"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+      </div>
+      <div id="contact-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="../js/pages/product-details.js"></script>
+</body>
+</html>

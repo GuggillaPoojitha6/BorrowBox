@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notifications — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-content">
+    <div class="container" style="max-width:860px">
+      <div class="page-header">
+        <div>
+          <span class="badge badge-mint">Updates</span>
+          <h1 class="page-title" style="margin-top:6px">Notifications</h1>
+          <p class="page-subtitle" id="notif-summary">Stay updated on booking requests, approvals, and disputes.</p>
+        </div>
+        <button type="button" class="btn btn-mint btn-sm" id="mark-all-read-btn">
+          <i data-lucide="check-check" style="width:16px;height:16px"></i> Mark all as read
+        </button>
+      </div>
+
+      <div id="notifications-list"></div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="../js/pages/notifications.js"></script>
+</body>
+</html>

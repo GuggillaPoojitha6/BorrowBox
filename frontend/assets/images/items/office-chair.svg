@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F7F9F8"/><stop offset="72%" stop-color="#EDF1EF"/><stop offset="72%" stop-color="#DFC9AE"/><stop offset="100%" stop-color="#CAA780"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <ellipse cx="400" cy="505" rx="140" ry="18" fill="#000" opacity="0.12"/>
+  <rect x="388" y="360" width="24" height="100" fill="#4B555D"/>
+  <path d="M400 450 L290 485 M400 450 L510 485 M400 450 L355 495 M400 450 L445 495" stroke="#9AA5AB" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="290" cy="492" r="10" fill="#232C33"/><circle cx="510" cy="492" r="10" fill="#232C33"/>
+  <circle cx="355" cy="502" r="10" fill="#232C33"/><circle cx="445" cy="502" r="10" fill="#232C33"/>
+  <rect x="305" y="330" width="190" height="36" rx="16" fill="#25313A"/>
+  <path d="M318 115 C318 96, 482 96, 482 115 L470 315 C468 332, 332 332, 330 315 Z" fill="#1E2830" stroke="#394650" stroke-width="8"/>
+  <path d="M335 130 H465 M337 160 H463 M339 190 H461 M341 220 H459 M343 250 H457 M345 280 H455" stroke="#3F4E59" stroke-width="2" opacity="0.6"/>
+  <path d="M300 250 L275 250 L275 340 L315 345" stroke="#394650" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M500 250 L525 250 L525 340 L485 345" stroke="#394650" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose Your Role — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body class="mint-bg-canvas">
+  <div class="mint-circle" style="width:300px;height:300px;top:-90px;left:-90px;opacity:0.65"></div>
+  <div class="mint-circle" style="width:240px;height:240px;bottom:-80px;right:-60px;opacity:0.65"></div>
+
+  <div id="navbar-root"></div>
+
+  <main class="centered-stage" style="flex-direction:column;gap:28px">
+    <div style="text-align:center;max-width:560px">
+      <span class="badge badge-mint">One Account • Flexible Roles</span>
+      <h1 class="page-title" style="margin-top:10px;font-size:2rem">How would you like to use BorrowBox today?</h1>
+      <p class="page-subtitle">You can switch between Owner and Borrower anytime from the top navigation bar.</p>
+    </div>
+
+    <div class="role-grid">
+      <!-- Owner Card -->
+      <div class="role-card">
+        <div class="role-icon-circle">
+          <i data-lucide="home" style="width:36px;height:36px"></i>
+        </div>
+        <h2>Owner</h2>
+        <p>List your products and earn money from unused items.</p>
+        <button type="button" class="btn btn-primary btn-lg" id="choose-owner-btn">
+          Go to Owner Dashboard <i data-lucide="arrow-right" style="width:18px;height:18px"></i>
+        </button>
+        <div class="role-bottom-icons" title="Furniture & Electronics">
+          <i data-lucide="armchair" style="width:22px;height:22px"></i>
+          <i data-lucide="tv" style="width:22px;height:22px"></i>
+          <i data-lucide="lamp" style="width:22px;height:22px"></i>
+        </div>
+      </div>
+
+      <!-- Borrower Card -->
+      <div class="role-card">
+        <div class="role-icon-circle">
+          <i data-lucide="handshake" style="width:36px;height:36px"></i>
+        </div>
+        <h2>Borrower</h2>
+        <p>Borrow products near you at affordable prices.</p>
+        <button type="button" class="btn btn-dark btn-lg" id="choose-borrower-btn">
+          Go to Borrower Dashboard <i data-lucide="arrow-right" style="width:18px;height:18px"></i>
+        </button>
+        <div class="role-bottom-icons" title="Outdoor & Travel Gear">
+          <i data-lucide="tent" style="width:22px;height:22px"></i>
+          <i data-lucide="briefcase" style="width:22px;height:22px"></i>
+          <i data-lucide="bike" style="width:22px;height:22px"></i>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="../js/pages/role-select.js"></script>
+</body>
+</html>

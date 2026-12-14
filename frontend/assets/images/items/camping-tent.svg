@@ -1,0 +1,15 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E3F4EF"/><stop offset="68%" stop-color="#F4FAF8"/><stop offset="68%" stop-color="#88B794"/><stop offset="100%" stop-color="#6A9A77"/></linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="650" cy="120" r="46" fill="#FFE6A3" opacity="0.85"/>
+  <ellipse cx="400" cy="445" rx="260" ry="26" fill="#000" opacity="0.14"/>
+  <polygon points="400,155 160,440 640,440" fill="#159D87"/>
+  <polygon points="400,155 400,440 640,440" fill="#107E6C"/>
+  <polygon points="400,195 305,440 495,440" fill="#172B3A"/>
+  <polygon points="400,210 345,440 455,440" fill="#E1F5EF" opacity="0.22"/>
+  <path d="M160 440 L125 462 M640 440 L675 462" stroke="#4F6155" stroke-width="4" stroke-linecap="round"/>
+  <polygon points="105,408 145,280 185,408" fill="#467E59"/>
+  <polygon points="645,408 690,260 735,408" fill="#3D704E"/>
+</svg>

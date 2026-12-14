@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking History — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <span class="badge badge-mint">Activity Log</span>
+          <h1 class="page-title" style="margin-top:6px">Booking History</h1>
+          <p class="page-subtitle">Complete record of all your rentals as both Borrower and Owner.</p>
+        </div>
+        <div class="filter-controls">
+          <input class="form-control" id="history-search" type="text" placeholder="Search product or user...">
+          <select class="form-select" id="history-status">
+            <option value="">All statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="ACCEPTED">Accepted</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="history-table-wrap"></div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="history-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Booking Details</h3>
+        <button type="button" class="icon-btn" id="close-history-modal"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+      </div>
+      <div id="history-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="../js/pages/booking-history.js"></script>
+</body>
+</html>

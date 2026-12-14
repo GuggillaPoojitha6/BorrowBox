@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discover Rentals — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <!-- Airbnb-inspired Top Search Bar & Horizontal Categories -->
+  <section class="search-banner">
+    <div class="container">
+      <form class="airbnb-search-bar" id="search-form">
+        <div class="search-field">
+          <label for="search-city">Location / City</label>
+          <input id="search-city" type="text" placeholder="Any city (e.g. Bengaluru)">
+        </div>
+        <div class="search-field">
+          <label for="search-q">What do you want to borrow?</label>
+          <input id="search-q" type="text" placeholder="Sofa, study desk, tent, mixer...">
+        </div>
+        <div class="search-field" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <div>
+            <label for="search-start">Check-in</label>
+            <input id="search-start" type="date">
+          </div>
+          <div>
+            <label for="search-end">Checkout</label>
+            <input id="search-end" type="date">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg" style="border-radius:var(--radius-lg)">
+          <i data-lucide="search" style="width:18px;height:18px"></i> Search
+        </button>
+      </form>
+
+      <div class="category-strip" id="category-strip"></div>
+    </div>
+  </section>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="filter-toolbar">
+        <div>
+          <h1 class="page-title" style="font-size:1.45rem" id="results-heading">Available items near you</h1>
+          <p class="page-subtitle" id="results-count">Loading listings...</p>
+        </div>
+
+        <div class="filter-controls">
+          <input class="form-control" id="filter-min-price" type="number" min="0" placeholder="Min ₹/day" style="width:115px">
+          <input class="form-control" id="filter-max-price" type="number" min="0" placeholder="Max ₹/day" style="width:115px">
+          <select class="form-select" id="filter-condition">
+            <option value="">Any condition</option>
+            <option value="BRAND_NEW">Brand New</option>
+            <option value="LIKE_NEW">Like New</option>
+            <option value="GOOD">Good</option>
+            <option value="FAIR">Fair</option>
+          </select>
+          <select class="form-select" id="filter-sort">
+            <option value="newest">Newest first</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="reset-filters-btn">Reset</button>
+        </div>
+      </div>
+
+      <div id="products-container" class="product-grid"></div>
+
+      <div id="load-more-wrap" style="text-align:center;margin-top:32px;display:none">
+        <button type="button" class="btn btn-outline btn-lg" id="load-more-btn">Load More Items</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="../js/pages/home.js"></script>
+</body>
+</html>

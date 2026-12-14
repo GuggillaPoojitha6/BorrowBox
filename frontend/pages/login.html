@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/pages.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div class="auth-split">
+    <!-- Left Section -->
+    <section class="auth-hero">
+      <div class="mint-circle" style="width:260px;height:260px;top:-70px;right:-70px;opacity:0.75"></div>
+      <div class="mint-circle" style="width:160px;height:160px;bottom:40px;left:-50px;opacity:0.65"></div>
+
+      <div class="auth-hero-content">
+        <a href="home.html" class="brand">
+          <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
+          <span>BorrowBox</span>
+        </a>
+        <h1>BorrowBox</h1>
+        <div class="auth-tagline">Share • Rent • Earn</div>
+        <p class="auth-desc">A smarter way to access and share products in your city.</p>
+
+        <div class="floating-icons-row">
+          <span class="floating-icon-chip" title="Furniture"><i data-lucide="armchair" style="width:20px;height:20px"></i></span>
+          <span class="floating-icon-chip" title="Home"><i data-lucide="home" style="width:20px;height:20px"></i></span>
+          <span class="floating-icon-chip" title="Boxes"><i data-lucide="package" style="width:20px;height:20px"></i></span>
+          <span class="floating-icon-chip" title="Lamp"><i data-lucide="lamp" style="width:20px;height:20px"></i></span>
+          <span class="floating-icon-chip" title="Direct Meetup"><i data-lucide="handshake" style="width:20px;height:20px"></i></span>
+        </div>
+      </div>
+
+      <div class="auth-illustration" id="exchange-illustration"></div>
+    </section>
+
+    <!-- Right Section -->
+    <section class="auth-form-panel">
+      <div class="auth-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+          <a href="location.html" class="btn btn-outline btn-sm"><i data-lucide="map-pin" style="width:14px;height:14px;color:var(--accent)"></i> Location</a>
+          <a href="home.html" style="font-size:0.86rem;color:var(--accent);font-weight:600">Browse as guest →</a>
+        </div>
+
+        <h2>Welcome Back</h2>
+        <p class="subtitle">Sign in to manage your rentals, bookings, and city listings.</p>
+
+        <div id="login-alert" class="alert alert-error" style="display:none"></div>
+
+        <form id="login-form">
+          <div class="form-group">
+            <label class="form-label" for="email">Email address</label>
+            <input class="form-control" id="email" type="email" required placeholder="you@example.com">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Password</label>
+            <div class="input-icon-wrap">
+              <input class="form-control" id="password" type="password" required placeholder="Enter your password">
+              <button type="button" class="input-toggle-btn" id="toggle-pwd-btn" aria-label="Show password">
+                <i data-lucide="eye" style="width:18px;height:18px"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-row-between">
+            <label class="checkbox-label">
+              <input type="checkbox" id="remember-me"> Remember me
+            </label>
+            <a href="forgot-password.html" style="color:var(--accent);font-weight:600">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit-btn">Sign In</button>
+        </form>
+
+        <p style="text-align:center;margin-top:22px;color:var(--text-secondary);font-size:0.92rem">
+          Don't have an account? <a href="register.html" style="color:var(--accent);font-weight:700">Sign up</a>
+        </p>
+
+        <div style="text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+          <a href="admin-login.html" style="font-size:0.82rem;color:var(--text-secondary)">Admin Portal Login →</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/config.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/pages/login.js"></script>
+</body>
+</html>
