@@ -3,25 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Discover Rentals — BorrowBox</title>
+  <title>BorrowBox — Share. Rent. Save.</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/home.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
+  <!-- Airbnb-Style Two-Row Marketplace Header -->
   <div id="navbar-root"></div>
 
-  <!-- Airbnb-inspired Top Search Bar & Horizontal Categories -->
-  <section class="search-banner">
+  <!-- Hero Section + Prominent Search Bar -->
+  <section class="hero-landing">
+    <div class="auth-bg-layer" aria-hidden="true">
+      <div class="organic-blob float-slow" data-parallax="10" style="width:360px;height:360px;top:-140px;right:-100px;"></div>
+      <div class="organic-blob-soft float-delayed" data-parallax="-10" style="width:240px;height:240px;bottom:-100px;left:-60px;"></div>
+      <img src="../assets/images/items/dslr-camera.svg" alt="" class="bg-floating-product speed-a" data-parallax="14" style="width:95px;top:16px;left:2%;opacity:0.15;">
+      <img src="../assets/images/items/headphones.svg" alt="" class="bg-floating-product speed-b" data-parallax="-12" style="width:95px;bottom:14px;right:2%;opacity:0.15;">
+    </div>
     <div class="container">
+      <div class="hero-top-grid">
+        <div class="hero-copy-block">
+          <div class="hero-eyebrow">
+            <i data-lucide="sparkles" style="width:14px;height:14px"></i>
+            BorrowBox &mdash; Share. Rent. Save.
+          </div>
+          <h1 class="hero-headline">
+            Rent useful gear nearby. <span>Skip buying for one-time jobs.</span>
+          </h1>
+          <p class="hero-subcopy">
+            Discover cordless drills, DSLR cameras, 4K monitors, audio speakers, and outdoor equipment in your city with direct local pickup.
+          </p>
+        </div>
+
+        <div class="hero-visual-card">
+          <img src="../assets/images/illustrations/hero-marketplace.svg" alt="Curated tools, cameras, audio gear and electronics on BorrowBox">
+          <div class="hero-visual-caption">
+            <span><strong style="color:var(--text-navy)">Local Peer-to-Peer Rentals</strong></span>
+            <span class="badge badge-mint" id="hero-city-badge">All Cities</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prominent Rental Search Bar -->
       <form class="airbnb-search-bar" id="search-form">
         <div class="search-field">
           <label for="search-city">Location / City</label>
-          <input id="search-city" type="text" placeholder="Any city (e.g. Bengaluru)">
+          <input id="search-city" type="text" placeholder="Any city (e.g. Hyderabad)">
         </div>
         <div class="search-field">
           <label for="search-q">What do you want to borrow?</label>
-          <input id="search-q" type="text" placeholder="Sofa, study desk, tent, mixer...">
+          <input id="search-q" type="text" placeholder="Cordless drill, DSLR camera, projector, speaker...">
         </div>
         <div class="search-field" style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
           <div>
@@ -37,49 +70,78 @@
           <i data-lucide="search" style="width:18px;height:18px"></i> Search
         </button>
       </form>
-
-      <div class="category-strip" id="category-strip"></div>
     </div>
   </section>
 
+  <!-- Focused Marketplace Content -->
   <main class="main-content">
     <div class="container">
-      <div class="filter-toolbar">
-        <div>
-          <h1 class="page-title" style="font-size:1.45rem" id="results-heading">Available items near you</h1>
-          <p class="page-subtitle" id="results-count">Loading listings...</p>
+      <!-- Featured Rental Products -->
+      <section class="section-block reveal" id="featured-section" style="padding-top:0">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Featured Rental Products</h2>
+            <p class="section-subtitle">Top tools, cameras, electronics, and equipment ready for pickup</p>
+          </div>
+        </div>
+        <div class="product-grid" id="featured-container"></div>
+      </section>
+
+      <!-- Popular Nearby Rentals -->
+      <section class="section-block reveal" id="nearby-section" style="display:none">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="nearby-heading">Popular Nearby Rentals</h2>
+            <p class="section-subtitle" id="nearby-subtitle">Available in your selected city</p>
+          </div>
+        </div>
+        <div class="product-grid" id="nearby-container"></div>
+      </section>
+
+      <!-- Recently Added & Filterable Products -->
+      <section class="section-block reveal" id="explore">
+        <div class="filter-toolbar">
+          <div>
+            <h2 class="section-title" id="results-heading">Recently Added Products</h2>
+            <p class="section-subtitle" id="results-count">Loading listings...</p>
+          </div>
+
+          <div class="filter-controls">
+            <input class="form-control" id="filter-min-price" type="number" min="0" placeholder="Min ₹/day" style="width:110px">
+            <input class="form-control" id="filter-max-price" type="number" min="0" placeholder="Max ₹/day" style="width:110px">
+            <select class="form-select" id="filter-condition">
+              <option value="">Any condition</option>
+              <option value="BRAND_NEW">Brand New</option>
+              <option value="LIKE_NEW">Like New</option>
+              <option value="GOOD">Good</option>
+              <option value="FAIR">Fair</option>
+            </select>
+            <select class="form-select" id="filter-period">
+              <option value="">Any pricing</option>
+              <option value="DAY">Daily rate</option>
+              <option value="WEEK">Weekly rate</option>
+            </select>
+            <select class="form-select" id="filter-sort">
+              <option value="newest">Recently Added</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm" id="reset-filters-btn">Reset</button>
+          </div>
         </div>
 
-        <div class="filter-controls">
-          <input class="form-control" id="filter-min-price" type="number" min="0" placeholder="Min ₹/day" style="width:115px">
-          <input class="form-control" id="filter-max-price" type="number" min="0" placeholder="Max ₹/day" style="width:115px">
-          <select class="form-select" id="filter-condition">
-            <option value="">Any condition</option>
-            <option value="BRAND_NEW">Brand New</option>
-            <option value="LIKE_NEW">Like New</option>
-            <option value="GOOD">Good</option>
-            <option value="FAIR">Fair</option>
-          </select>
-          <select class="form-select" id="filter-sort">
-            <option value="newest">Newest first</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-          </select>
-          <button type="button" class="btn btn-outline btn-sm" id="reset-filters-btn">Reset</button>
+        <div id="products-container" class="product-grid"></div>
+
+        <div id="load-more-wrap" style="text-align:center;margin-top:32px;display:none">
+          <button type="button" class="btn btn-outline btn-pill btn-lg" id="load-more-btn">Load More Items</button>
         </div>
-      </div>
-
-      <div id="products-container" class="product-grid"></div>
-
-      <div id="load-more-wrap" style="text-align:center;margin-top:32px;display:none">
-        <button type="button" class="btn btn-outline btn-lg" id="load-more-btn">Load More Items</button>
-      </div>
+      </section>
     </div>
   </main>
 
+  <!-- Minimal Footer -->
   <div id="footer-root"></div>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>

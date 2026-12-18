@@ -1,11 +1,12 @@
 document.addEventListener('DOMContentLoaded', async () => {
   if (!window.auth.requireAuth()) return;
-  await window.navbar.render('home');
+  localStorage.setItem('bb_active_role', 'BORROWER');
+  await window.navbar.render('favourites');
 
   const grid = document.getElementById('favourites-grid');
 
   async function loadFavs() {
-    grid.innerHTML = '<div class="spinner-wrap" style="grid-column:1/-1"><div class="spinner"></div><span>Loading favourites...</span></div>';
+    grid.innerHTML = window.utils.renderProductSkeletons(4);
     try {
       const items = await window.api.get('/favourites');
       if (!items || !items.length) {

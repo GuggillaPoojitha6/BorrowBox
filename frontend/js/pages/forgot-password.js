@@ -1,4 +1,8 @@
 document.addEventListener('DOMContentLoaded', () => {
+  window.bbTheme.set(window.bbTheme.get());
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => window.bbTheme.toggle());
+  });
   window.utils.renderIcons();
   const alertEl = document.getElementById('fp-alert');
   const resetForm = document.getElementById('reset-form');

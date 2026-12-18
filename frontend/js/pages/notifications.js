@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
   if (!window.auth.requireAuth()) return;
-  await window.navbar.render('home');
+  await window.navbar.render('notifications');
 
   const listEl = document.getElementById('notifications-list');
 

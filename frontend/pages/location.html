@@ -1,80 +1,170 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Select Location — BorrowBox</title>
+
   <link rel="stylesheet" href="../css/styles.css">
   <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/product-details.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
+
+  <!-- Leaflet Map -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
+
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
+
 <body class="mint-bg-canvas">
+
   <div class="mint-circle" style="width:320px;height:320px;top:-90px;left:-90px;opacity:0.7"></div>
   <div class="mint-circle" style="width:240px;height:240px;bottom:-60px;right:-60px;opacity:0.7"></div>
 
   <header class="navbar">
-    <div class="container navbar-inner">
+    <div class="container navbar-row-1">
       <a href="home.html" class="brand">
-        <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
+        <span class="brand-mark">
+          <i data-lucide="package" style="width:20px;height:20px"></i>
+        </span>
         <span>BorrowBox</span>
       </a>
+
       <div class="nav-actions">
-        <a href="login.html" class="btn btn-outline btn-sm">Sign In</a>
-        <a href="home.html" class="btn btn-mint btn-sm">Browse Listings</a>
+        <button type="button" class="theme-switch-pill" data-theme-toggle title="Switch Theme" aria-label="Switch Theme">
+          <i data-lucide="sun" style="width:16px;height:16px"></i><span class="theme-switch-label">Bright Mode</span>
+        </button>
+        <a href="login.html" class="btn btn-outline btn-sm btn-pill">Sign In</a>
+        <a href="home.html" class="btn btn-mint btn-sm btn-pill">Browse Listings</a>
       </div>
     </div>
   </header>
 
   <main class="centered-stage">
     <div class="location-card">
+
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
-        <div class="stat-icon"><i data-lucide="map-pin" style="width:24px;height:24px"></i></div>
+        <div class="stat-icon">
+          <i data-lucide="map-pin" style="width:24px;height:24px"></i>
+        </div>
+
         <div>
           <span class="badge badge-mint">Step 1 • City Discovery</span>
-          <h1 class="page-title" style="margin-top:6px">Where do you want to borrow?</h1>
+          <h1 class="page-title" style="margin-top:6px">
+            Where do you want to borrow?
+          </h1>
         </div>
       </div>
-      <p class="page-subtitle">BorrowBox connects you with neighbours in your city for safe, direct meetups. You can update this anytime in your profile.</p>
+
+      <p class="page-subtitle">
+        BorrowBox connects you with neighbours in your city for safe,
+        direct meetups. You can update this anytime in your profile.
+      </p>
 
       <div class="city-chips" id="popular-cities">
-        <button type="button" class="city-chip" data-city="Bengaluru"><i data-lucide="map-pin" style="width:14px;height:14px"></i> Bengaluru</button>
-        <button type="button" class="city-chip" data-city="Mumbai"><i data-lucide="map-pin" style="width:14px;height:14px"></i> Mumbai</button>
-        <button type="button" class="city-chip" data-city="Delhi"><i data-lucide="map-pin" style="width:14px;height:14px"></i> Delhi</button>
-        <button type="button" class="city-chip" data-city="Pune"><i data-lucide="map-pin" style="width:14px;height:14px"></i> Pune</button>
-        <button type="button" class="city-chip" data-city="Hyderabad"><i data-lucide="map-pin" style="width:14px;height:14px"></i> Hyderabad</button>
-        <button type="button" class="city-chip" data-city="Chennai"><i data-lucide="map-pin" style="width:14px;height:14px"></i> Chennai</button>
+        <button type="button" class="city-chip" data-city="Hyderabad">Hyderabad</button>
+        <button type="button" class="city-chip" data-city="Bengaluru">Bengaluru</button>
+        <button type="button" class="city-chip" data-city="Mumbai">Mumbai</button>
+        <button type="button" class="city-chip" data-city="Delhi">Delhi</button>
+        <button type="button" class="city-chip" data-city="Pune">Pune</button>
+        <button type="button" class="city-chip" data-city="Chennai">Chennai</button>
       </div>
 
       <form id="location-form">
+
         <div class="grid-2">
           <div class="form-group">
             <label class="form-label" for="city-input">City</label>
-            <input class="form-control" id="city-input" type="text" placeholder="e.g., Bengaluru">
+            <input
+              class="form-control"
+              id="city-input"
+              type="text"
+              placeholder="e.g., Hyderabad"
+              autocomplete="address-level2"
+            >
           </div>
+
           <div class="form-group">
-            <label class="form-label" for="area-input">Area or street</label>
-            <input class="form-control" id="area-input" type="text" placeholder="e.g., Indiranagar, 100 Feet Road">
+            <label class="form-label" for="area-input">Area or neighbourhood</label>
+            <input
+              class="form-control"
+              id="area-input"
+              type="text"
+              list="area-suggestions"
+              placeholder="e.g., Madhapur, Kukatpally"
+              autocomplete="street-address"
+            >
+            <datalist id="area-suggestions"></datalist>
           </div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:10px">
+        <div id="area-quick-chips" class="city-chips" style="margin:4px 0 14px;display:none"></div>
+
+        <!-- Map Section -->
+        <div style="margin-top:20px">
+          <label class="form-label">Select your location on the map</label>
+
+          <p class="page-subtitle" style="margin-bottom:12px">
+            Move the marker to your approximate location.
+          </p>
+
+          <div
+            id="location-map"
+            style="
+              width:100%;
+              height:320px;
+              border-radius:14px;
+              overflow:hidden;
+              border:1px solid #dce9e2;
+              z-index:1;
+            "
+          ></div>
+
+          <p class="page-subtitle" style="margin-top:8px">
+            Your exact location will not be publicly displayed.
+          </p>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:18px">
+
           <button type="button" class="btn btn-mint" id="geo-btn">
-            <i data-lucide="crosshair" style="width:16px;height:16px"></i> Use my location
+            <i data-lucide="crosshair" style="width:16px;height:16px"></i>
+            Use my location
           </button>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <button type="button" class="btn btn-secondary" id="skip-location-btn">Skip for now</button>
-            <button type="submit" class="btn btn-primary">Continue <i data-lucide="arrow-right" style="width:16px;height:16px"></i></button>
+            <button type="button" class="btn btn-secondary" id="skip-location-btn">
+              Skip for now
+            </button>
+
+            <button type="submit" class="btn btn-primary">
+              Continue
+              <i data-lucide="arrow-right" style="width:16px;height:16px"></i>
+            </button>
           </div>
+
         </div>
       </form>
     </div>
   </main>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>
+
+  <!-- Leaflet JavaScript -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- BorrowBox Map Component -->
+  <script src="../js/components/map.js"></script>
+
+  <!-- Location Page Logic -->
   <script src="../js/pages/location.js"></script>
+
 </body>
 </html>

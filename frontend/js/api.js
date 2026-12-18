@@ -43,20 +43,28 @@ window.api = (function () {
     }
 
     if (response.status === 401) {
-      const isAuthEndpoint = endpoint.includes('/auth/login') || endpoint.includes('/auth/register');
+      const isAuthEndpoint = endpoint.includes('/auth/login') || endpoint.includes('/auth/register') || endpoint.includes('/auth/admin/login');
       if (!isAuthEndpoint && token) {
         localStorage.removeItem('bb_token');
         localStorage.removeItem('bb_user');
+        localStorage.removeItem('bb_active_role');
         if (!window.location.pathname.endsWith('login.html') && !window.location.pathname.endsWith('admin-login.html')) {
           const prefix = window.location.pathname.includes('/pages/') ? '' : 'pages/';
-          window.location.href = prefix + 'login.html?expired=1';
+          const target = window.location.pathname.includes('admin-') ? 'admin-login.html?expired=1' : 'login.html?expired=1';
+          window.location.href = prefix + target;
         }
       }
       throw new Error((payload && payload.message) || 'Authentication required');
     }
 
     if (!response.ok || (payload && payload.success === false)) {
-      const errMsg = (payload && payload.message) || ('Request failed (' + response.status + ')');
+      let errMsg = (payload && payload.message) || ('Request failed (' + response.status + ')');
+      if (payload && payload.errors && typeof payload.errors === 'object') {
+        const fieldMsgs = Object.values(payload.errors).filter(Boolean);
+        if (fieldMsgs.length) {
+          errMsg = fieldMsgs.join(' • ');
+        }
+      }
       const err = new Error(errMsg);
       err.status = response.status;
       err.errors = payload && payload.errors ? payload.errors : null;

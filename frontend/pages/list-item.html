@@ -5,19 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>List an Item — BorrowBox</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/product-details.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
   <div id="navbar-root"></div>
 
   <main class="main-content">
-    <div class="container" style="max-width:980px">
+    <div class="container" style="max-width:1020px">
       <div class="page-header">
         <div>
           <span class="badge badge-mint">Owner Studio</span>
           <h1 class="page-title" style="margin-top:6px" id="form-page-title">List an Item for Rent</h1>
-          <p class="page-subtitle">Share unused household items, furniture, or gear with neighbours in your city.</p>
+          <p class="page-subtitle">Share power tools, DSLR cameras, electronics, audio equipment, or outdoor gear with neighbours in your city.</p>
         </div>
         <a href="my-listings.html" class="btn btn-outline btn-sm"><i data-lucide="boxes" style="width:15px;height:15px"></i> My Listings</a>
       </div>
@@ -30,7 +33,7 @@
           <div>
             <div class="form-group">
               <label class="form-label" for="title">1. Product Title *</label>
-              <input class="form-control" id="title" type="text" required minlength="3" maxlength="160" placeholder="e.g., Solid Oak Study Desk & Ergonomic Chair">
+              <input class="form-control" id="title" type="text" required minlength="3" maxlength="160" placeholder="e.g., Canon EOS DSLR Camera Kit with 50mm Lens">
             </div>
 
             <div class="form-group">
@@ -42,15 +45,20 @@
 
             <div class="form-group">
               <label class="form-label" for="description">3. Description *</label>
-              <textarea class="form-textarea" id="description" required minlength="10" placeholder="Describe condition, dimensions, accessories included, and meetup preference..."></textarea>
+              <textarea class="form-textarea" id="description" required minlength="10" placeholder="Describe condition, accessories included, usage tips, and meetup preference..."></textarea>
             </div>
 
             <div class="form-group">
-              <label class="form-label">4. Upload up to 5 Product Images</label>
+              <label class="form-label" for="highlights">4. Key Highlights (comma-separated, optional)</label>
+              <input class="form-control" id="highlights" type="text" maxlength="600" placeholder="e.g., Carry bag included, 2 batteries, Sanitized before handover">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">5. Upload up to 6 Product Images</label>
               <div class="upload-dropzone" id="upload-dropzone">
                 <i data-lucide="image-plus" style="width:30px;height:30px;color:var(--accent);margin:0 auto 8px"></i>
                 <div style="font-weight:600">Click to select images</div>
-                <div class="form-hint">JPG, PNG, WEBP or GIF • Max 5 MB each • Up to 5 photos</div>
+                <div class="form-hint">JPG, PNG, WEBP or GIF • Max 5 MB each • Up to 6 photos</div>
                 <input id="image-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple style="display:none">
               </div>
               <div class="preview-grid" id="existing-images-grid"></div>
@@ -62,40 +70,70 @@
           <div>
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label" for="dailyRent">5. Daily Rental Price (₹) *</label>
-                <input class="form-control" id="dailyRent" type="number" min="1" step="0.01" required placeholder="250">
+                <label class="form-label" for="pricingPeriod">6. Pricing Period *</label>
+                <select class="form-select" id="pricingPeriod">
+                  <option value="DAY" selected>Per Day</option>
+                  <option value="WEEK">Per Week</option>
+                </select>
               </div>
               <div class="form-group">
-                <label class="form-label" for="securityDeposit">6. Security Deposit (₹, optional)</label>
-                <input class="form-control" id="securityDeposit" type="number" min="0" step="0.01" placeholder="0">
-                <div class="form-hint">Displayed for direct meetup settlement</div>
+                <label class="form-label" for="condition">7. Product Condition *</label>
+                <select class="form-select" id="condition" required>
+                  <option value="BRAND_NEW">Brand New</option>
+                  <option value="LIKE_NEW" selected>Like New</option>
+                  <option value="GOOD">Good</option>
+                  <option value="FAIR">Fair</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="dailyRent" id="daily-rent-label">8. Daily Rental Price (₹) *</label>
+                <input class="form-control" id="dailyRent" type="number" min="1" step="0.01" required placeholder="350">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="weeklyRent">Weekly Rental Price (₹, optional)</label>
+                <input class="form-control" id="weeklyRent" type="number" min="1" step="0.01" placeholder="2000">
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="condition">7. Product Condition *</label>
-              <select class="form-select" id="condition" required>
-                <option value="BRAND_NEW">Brand New</option>
-                <option value="LIKE_NEW" selected>Like New</option>
-                <option value="GOOD">Good</option>
-                <option value="FAIR">Fair</option>
-              </select>
+              <label class="form-label" for="securityDeposit">9. Refundable Security Deposit (₹, optional)</label>
+              <input class="form-control" id="securityDeposit" type="number" min="0" step="0.01" placeholder="0">
+              <div class="form-hint">Settled manually in person between owner and borrower</div>
             </div>
 
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label" for="city">8. City *</label>
-                <input class="form-control" id="city" type="text" required placeholder="e.g., Bengaluru">
+                <label class="form-label" for="city">10. City *</label>
+                <input class="form-control" id="city" type="text" required placeholder="e.g., Hyderabad">
               </div>
               <div class="form-group">
-                <label class="form-label" for="area">9. Area / Street *</label>
-                <input class="form-control" id="area" type="text" required placeholder="e.g., Indiranagar">
+                <label class="form-label" for="area">11. Area / Neighbourhood *</label>
+                <input class="form-control" id="area" type="text" required placeholder="e.g., Madhapur">
               </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="pickupAddress">12. Exact Pickup Address (revealed only after booking approval)</label>
+              <input class="form-control" id="pickupAddress" type="text" maxlength="255" placeholder="e.g., Flat 302, Cyber Towers Road, Madhapur">
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+                <label class="form-label" style="margin:0">Pin Pickup Area on Map</label>
+                <button type="button" class="btn btn-mint btn-sm" id="item-geo-btn">
+                  <i data-lucide="crosshair" style="width:14px;height:14px"></i> Use My Location
+                </button>
+              </div>
+              <div id="item-location-map" class="map-box map-box-sm"></div>
+              <div class="form-hint" id="item-coords-hint">Drag or click on map. Only approximate area is shown publicly until booking approval.</div>
             </div>
 
             <div class="grid-2">
               <div class="form-group">
-                <label class="form-label" for="availableFrom">10. Available From</label>
+                <label class="form-label" for="availableFrom">Available From</label>
                 <input class="form-control" id="availableFrom" type="date">
               </div>
               <div class="form-group">
@@ -105,9 +143,9 @@
             </div>
 
             <div class="card-muted" style="margin-top:8px">
-              <strong style="font-size:0.9rem">Direct Handover Reminder</strong>
+              <strong style="font-size:0.9rem">Manual Handover & Privacy Guarantee</strong>
               <p style="margin:4px 0 0;font-size:0.84rem;color:var(--text-secondary)">
-                You approve every booking request before dates are blocked, and rental amounts are settled directly with the borrower at meetup.
+                Your exact pickup address is hidden until you approve a booking request. Payments and deposits are settled manually between you and the borrower.
               </p>
             </div>
           </div>
@@ -123,11 +161,12 @@
 
   <div id="footer-root"></div>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/navbar.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../js/components/map.js"></script>
   <script src="../js/pages/list-item.js"></script>
 </body>
 </html>

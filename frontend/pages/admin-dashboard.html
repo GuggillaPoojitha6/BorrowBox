@@ -3,128 +3,277 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard — BorrowBox</title>
+  <title>Admin Console — BorrowBox</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-  <!-- Horizontal Admin Navbar (strictly no sidebar) -->
-  <div id="navbar-root"></div>
+  <div class="admin-shell" id="admin-shell">
+    <div class="admin-overlay" id="admin-overlay"></div>
 
-  <main class="main-content">
-    <div class="container">
-      <div id="admin-tab-overview" class="admin-section">
-        <div class="page-header">
-          <div>
-            <span class="badge badge-mint">Platform Administration</span>
-            <h1 class="page-title" style="margin-top:6px">Admin Dashboard</h1>
-            <p class="page-subtitle">Monitor community users, listings, peer-to-peer bookings, and disputes. No payment processing is handled by BorrowBox.</p>
-          </div>
-        </div>
-        <div class="grid-4" id="admin-stats-grid"></div>
+    <!-- Collapsible Admin Sidebar -->
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Admin Sidebar">
+      <div class="admin-sidebar-brand">
+        <a href="admin-dashboard.html" class="brand">
+          <span class="brand-mark"><i data-lucide="shield-check" style="width:20px;height:20px"></i></span>
+          <span class="admin-label-text">BorrowBox</span>
+        </a>
+        <button type="button" class="icon-btn mobile-menu-toggle" id="admin-mobile-close" aria-label="Close sidebar" style="width:34px;height:34px">
+          <i data-lucide="x" style="width:16px;height:16px"></i>
+        </button>
       </div>
 
-      <div id="admin-tab-users" class="admin-section" style="display:none">
-        <div class="page-header">
-          <div>
-            <h2 class="page-title">User Management</h2>
-            <p class="page-subtitle">Search members, view profiles, activate or suspend accounts.</p>
+      <nav class="admin-sidebar-nav" id="admin-sidebar-nav">
+        <button type="button" class="admin-nav-btn active" data-admin-tab="overview">
+          <i data-lucide="layout-dashboard" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Dashboard</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="users">
+          <i data-lucide="users" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Users</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="products">
+          <i data-lucide="boxes" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Listings</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="categories">
+          <i data-lucide="tags" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Categories</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="bookings">
+          <i data-lucide="calendar-check" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Bookings</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="disputes">
+          <i data-lucide="shield-alert" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Disputes</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="reviews">
+          <i data-lucide="star" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Reviews</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="reports">
+          <i data-lucide="bar-chart-3" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Reports</span>
+        </button>
+        <button type="button" class="admin-nav-btn" data-admin-tab="settings">
+          <i data-lucide="settings" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Settings</span>
+        </button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <button type="button" class="admin-nav-btn danger" id="admin-sidebar-logout">
+          <i data-lucide="log-out" style="width:18px;height:18px;flex-shrink:0"></i>
+          <span class="admin-label-text">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Admin Workspace -->
+    <div class="admin-workspace">
+      <div id="navbar-root"></div>
+
+      <main class="admin-main">
+        <!-- 1. Dashboard -->
+        <section id="admin-tab-overview" class="admin-section">
+          <div class="page-header">
+            <div>
+              <span class="badge badge-mint">Platform Overview</span>
+              <h1 class="page-title" style="margin-top:6px">Admin Dashboard</h1>
+              <p class="page-subtitle">Real-time overview of members, listings, peer-to-peer bookings, manual exchange ledger, and disputes.</p>
+            </div>
           </div>
-          <div class="filter-controls">
-            <input class="form-control" id="admin-user-search" type="text" placeholder="Search name, email, city...">
-            <select class="form-select" id="admin-user-status">
-              <option value="">All statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="SUSPENDED">Suspended</option>
+          <div class="grid-4" id="admin-stats-grid"></div>
+        </section>
+
+        <!-- 2. User Management -->
+        <section id="admin-tab-users" class="admin-section" style="display:none">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">User Management</h2>
+              <p class="page-subtitle">Search members, review roles, and activate or suspend accounts.</p>
+            </div>
+            <div class="filter-controls">
+              <input class="form-control" id="admin-user-search" type="text" placeholder="Search name, email, city...">
+              <select class="form-select" id="admin-user-status">
+                <option value="">All statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="SUSPENDED">Suspended</option>
+              </select>
+            </div>
+          </div>
+          <div id="admin-users-table"></div>
+        </section>
+
+        <!-- 3. Listing Management -->
+        <section id="admin-tab-products" class="admin-section" style="display:none">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Listing Management</h2>
+              <p class="page-subtitle">Moderate marketplace listings, update approval status, or remove non-compliant items.</p>
+            </div>
+            <div class="filter-controls">
+              <input class="form-control" id="admin-prod-search" type="text" placeholder="Search title, city, owner...">
+              <select class="form-select" id="admin-prod-status">
+                <option value="">All active/paused/draft</option>
+                <option value="ACTIVE">Active</option>
+                <option value="PAUSED">Paused</option>
+                <option value="DRAFT">Draft</option>
+              </select>
+            </div>
+          </div>
+          <div id="admin-products-table"></div>
+        </section>
+
+        <!-- 4. Category Management -->
+        <section id="admin-tab-categories" class="admin-section" style="display:none">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Category Management</h2>
+              <p class="page-subtitle">Create, update, or remove rental categories without creating duplicates. Furniture remains lower-priority in discovery.</p>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:20px">
+            <h3 style="margin:0 0 12px">Add New Category</h3>
+            <form id="admin-cat-form" style="display:flex;gap:10px;flex-wrap:wrap">
+              <input class="form-control" id="new-cat-name" type="text" required placeholder="Category name (e.g., Tools &amp; Equipment)" style="max-width:240px">
+              <input class="form-control" id="new-cat-desc" type="text" placeholder="Short description" style="flex:1;min-width:220px">
+              <input class="form-control" id="new-cat-icon" type="text" value="wrench" placeholder="Lucide icon" style="max-width:140px">
+              <button type="submit" class="btn btn-primary btn-sm">Add Category</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 14px">Existing Categories (Priority Order)</h3>
+            <div id="admin-categories-list"></div>
+          </div>
+        </section>
+
+        <!-- 5. Booking Management -->
+        <section id="admin-tab-bookings" class="admin-section" style="display:none">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Booking Management</h2>
+              <p class="page-subtitle">Inspect rental bookings, condition reports, and manual money exchange statuses.</p>
+            </div>
+            <div class="filter-controls">
+              <input class="form-control" id="admin-book-search" type="text" placeholder="Search product, owner, borrower...">
+              <select class="form-select" id="admin-book-status">
+                <option value="">All statuses</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="CONFIRMED">Confirmed</option>
+                <option value="ACTIVE">Active</option>
+                <option value="RETURN_REQUESTED">Return Requested</option>
+                <option value="RETURNED">Returned</option>
+                <option value="COMPLETED">Completed</option>
+                <option value="REJECTED">Rejected</option>
+                <option value="CANCELLED">Cancelled</option>
+                <option value="DISPUTED">Disputed</option>
+              </select>
+            </div>
+          </div>
+          <div id="admin-bookings-table"></div>
+        </section>
+
+        <!-- 6. Dispute Management -->
+        <section id="admin-tab-disputes" class="admin-section" style="display:none">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Dispute Management</h2>
+              <p class="page-subtitle">Review uploaded evidence, record resolution notes, and log deposit adjustment notes (manual ledger only).</p>
+            </div>
+            <select class="form-select" id="admin-disp-status" style="width:auto">
+              <option value="">All disputes</option>
+              <option value="OPEN">Open</option>
+              <option value="UNDER_REVIEW">Under Review</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="DISMISSED">Dismissed</option>
             </select>
           </div>
-        </div>
-        <div id="admin-users-table"></div>
-      </div>
+          <div id="admin-disputes-list"></div>
+        </section>
 
-      <div id="admin-tab-products" class="admin-section" style="display:none">
-        <div class="page-header">
-          <div>
-            <h2 class="page-title">Product & Category Management</h2>
-            <p class="page-subtitle">Moderate listings and maintain marketplace categories.</p>
+        <!-- 7. Review Management -->
+        <section id="admin-tab-reviews" class="admin-section" style="display:none">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Review Management</h2>
+              <p class="page-subtitle">Inspect item reviews and member ratings using live product and user review endpoints.</p>
+            </div>
           </div>
-          <div class="filter-controls">
-            <input class="form-control" id="admin-prod-search" type="text" placeholder="Search title, city, owner...">
-            <select class="form-select" id="admin-prod-status">
-              <option value="">All active/paused/draft</option>
-              <option value="ACTIVE">Active</option>
-              <option value="PAUSED">Paused</option>
-              <option value="DRAFT">Draft</option>
-            </select>
+          <div class="grid-2" style="align-items:start">
+            <div class="card">
+              <h3 style="margin:0 0 12px">Inspect Reviews by Listing</h3>
+              <div style="display:flex;gap:10px;margin-bottom:14px">
+                <select class="form-select" id="admin-review-product-select">
+                  <option value="">Select a listing...</option>
+                </select>
+                <button type="button" class="btn btn-mint btn-sm" id="load-prod-reviews-btn">Load</button>
+              </div>
+              <div id="admin-prod-reviews-out"><p style="color:var(--text-secondary);margin:0;font-size:0.9rem">Choose a listing to inspect its borrower reviews.</p></div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 12px">Inspect Reviews by Member</h3>
+              <div style="display:flex;gap:10px;margin-bottom:14px">
+                <select class="form-select" id="admin-review-user-select">
+                  <option value="">Select a member...</option>
+                </select>
+                <button type="button" class="btn btn-mint btn-sm" id="load-user-reviews-btn">Load</button>
+              </div>
+              <div id="admin-user-reviews-out"><p style="color:var(--text-secondary);margin:0;font-size:0.9rem">Choose a member to inspect their reputation and feedback.</p></div>
+            </div>
           </div>
-        </div>
-        <div id="admin-products-table" style="margin-bottom:28px"></div>
+        </section>
 
-        <div class="card">
-          <div class="page-header" style="margin-bottom:16px">
-            <h3 style="margin:0">Categories</h3>
+        <!-- 8. Reports & Analytics -->
+        <section id="admin-tab-reports" class="admin-section" style="display:none">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Reports &amp; Analytics</h2>
+              <p class="page-subtitle">Platform metrics, category breakdown, and manual peer-to-peer exchange &amp; deposit ledger overview.</p>
+            </div>
           </div>
-          <form id="admin-cat-form" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
-            <input class="form-control" id="new-cat-name" type="text" required placeholder="Category name" style="max-width:200px">
-            <input class="form-control" id="new-cat-desc" type="text" placeholder="Description" style="flex:1;min-width:200px">
-            <input class="form-control" id="new-cat-icon" type="text" value="box" placeholder="Lucide icon" style="max-width:140px">
-            <button type="submit" class="btn btn-primary btn-sm">Add Category</button>
-          </form>
-          <div id="admin-categories-list"></div>
-        </div>
-      </div>
+          <div id="admin-finance-wrap" style="margin-bottom:24px"></div>
+          <div class="grid-2" id="admin-reports-grid"></div>
+        </section>
 
-      <div id="admin-tab-bookings" class="admin-section" style="display:none">
-        <div class="page-header">
-          <div>
-            <h2 class="page-title">Booking Management</h2>
-            <p class="page-subtitle">Inspect peer-to-peer rental bookings across the platform.</p>
+        <!-- 9. Settings -->
+        <section id="admin-tab-settings" class="admin-section" style="display:none">
+          <div class="page-header">
+            <div>
+              <h2 class="page-title">Settings &amp; Audit Trail</h2>
+              <p class="page-subtitle">Administrator profile, environment configuration, and security audit logs.</p>
+            </div>
           </div>
-          <div class="filter-controls">
-            <input class="form-control" id="admin-book-search" type="text" placeholder="Search product, owner, borrower...">
-            <select class="form-select" id="admin-book-status">
-              <option value="">All statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="ACCEPTED">Accepted</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="REJECTED">Rejected</option>
-              <option value="CANCELLED">Cancelled</option>
-            </select>
+          <div class="grid-2" style="margin-bottom:22px">
+            <div class="card" id="admin-profile-card">
+              <h3 style="margin:0 0 12px">Administrator Account</h3>
+              <div id="admin-account-summary">Loading...</div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 12px">Platform Configuration</h3>
+              <div class="summary-row"><span>Payment Policy</span><strong>Manual Exchange Only</strong></div>
+              <div class="summary-row"><span>API Base URL</span><code id="admin-api-url-val"></code></div>
+              <div class="summary-row"><span>Map Provider</span><strong>Leaflet + OpenStreetMap</strong></div>
+              <div class="summary-row"><span>Role Separation</span><strong>Admin Portal Isolated</strong></div>
+            </div>
           </div>
-        </div>
-        <div id="admin-bookings-table"></div>
-      </div>
+          <div class="card">
+            <h3 style="margin:0 0 12px">Recent Admin Audit Logs</h3>
+            <div id="admin-audit-wrap"></div>
+          </div>
+        </section>
+      </main>
 
-      <div id="admin-tab-disputes" class="admin-section" style="display:none">
-        <div class="page-header">
-          <div>
-            <h2 class="page-title">Dispute Management</h2>
-            <p class="page-subtitle">Review dispute evidence, update status, and record admin remarks.</p>
-          </div>
-          <select class="form-select" id="admin-disp-status" style="width:auto">
-            <option value="">All disputes</option>
-            <option value="OPEN">Open</option>
-            <option value="UNDER_REVIEW">Under Review</option>
-            <option value="RESOLVED">Resolved</option>
-            <option value="DISMISSED">Dismissed</option>
-          </select>
-        </div>
-        <div id="admin-disputes-list"></div>
-      </div>
-
-      <div id="admin-tab-reports" class="admin-section" style="display:none">
-        <div class="page-header">
-          <div>
-            <h2 class="page-title">Platform Reports</h2>
-            <p class="page-subtitle">Live statistics for users, products, bookings, and categories.</p>
-          </div>
-        </div>
-        <div class="grid-2" id="admin-reports-grid"></div>
-      </div>
+      <div id="footer-root"></div>
     </div>
-  </main>
+  </div>
 
+  <!-- Admin Modal -->
   <div class="modal-backdrop" id="admin-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -135,9 +284,6 @@
     </div>
   </div>
 
-  <div id="footer-root"></div>
-
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>

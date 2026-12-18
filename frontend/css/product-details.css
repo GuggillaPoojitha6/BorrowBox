@@ -1,0 +1,257 @@
+/* ==========================================================================
+   Product Details, Availability Calendar, Gallery, Maps, Forms & Messaging
+   ========================================================================== */
+
+.details-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 0.95fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.gallery-main {
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  aspect-ratio: 16 / 10;
+}
+
+.gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+.gallery-thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; }
+
+.gallery-thumb {
+  width: 84px;
+  height: 64px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+  background: var(--bg-secondary);
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+
+.gallery-thumb:hover { transform: translateY(-2px); }
+.gallery-thumb.active { border-color: var(--accent); }
+.gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.gallery-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease;
+}
+
+.gallery-nav-btn:hover { transform: translateY(-50%) scale(1.06); }
+.gallery-nav-btn.prev { left: 12px; }
+.gallery-nav-btn.next { right: 12px; }
+
+.gallery-counter {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(15, 35, 50, 0.78);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.sticky-booking-card {
+  position: sticky;
+  top: calc(var(--nav-height) + 24px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 26px;
+}
+
+.price-summary-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin: 16px 0;
+}
+
+.summary-row { display: flex; justify-content: space-between; font-size: 0.92rem; padding: 5px 0; color: var(--text-dark); }
+.summary-row.total { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 10px; font-weight: 800; font-size: 1rem; }
+
+.highlights-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.highlight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+/* ---------- Map Box ---------- */
+.map-box {
+  width: 100%;
+  height: 300px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  z-index: 1;
+  background: var(--bg-secondary);
+}
+
+.map-box-sm { height: 240px; }
+
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: brightness(0.86) contrast(1.04) saturate(0.9);
+}
+
+/* ---------- Upload Image Previews ---------- */
+.upload-dropzone {
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  padding: 26px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.upload-dropzone:hover { background: var(--bg-mint-soft); }
+
+.preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 12px; margin-top: 14px; }
+.preview-item { position: relative; aspect-ratio: 1; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); }
+.preview-item img { width: 100%; height: 100%; object-fit: cover; }
+
+.preview-remove {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 25, 35, 0.85);
+  color: #FFFFFF;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------- Availability Calendar Component ---------- */
+.bb-cal { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 16px; }
+.bb-cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.bb-cal-title { font-weight: 700; font-size: 0.95rem; color: var(--text-navy); }
+
+.bb-cal-nav {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-dark);
+}
+
+.bb-cal-nav:hover { background: var(--bg-secondary); }
+.bb-cal-weekdays, .bb-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.bb-cal-weekdays span { font-size: 0.72rem; font-weight: 700; color: var(--text-secondary); padding: 4px 0; }
+
+.bb-cal-day {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.bb-cal-day:hover:not(:disabled) { background: var(--bg-mint); border-color: var(--accent); }
+.bb-cal-day.in-range { background: var(--bg-mint); color: var(--accent-dark); }
+.bb-cal-day.selected { background: var(--accent); color: #FFFFFF; }
+.bb-cal-day.booked { background: rgba(220, 38, 38, 0.14); color: #EF4444; text-decoration: line-through; cursor: not-allowed; }
+.bb-cal-day.blocked { background: var(--bg-secondary); color: var(--text-secondary); text-decoration: line-through; cursor: not-allowed; }
+.bb-cal-day.disabled { color: var(--text-secondary); opacity: 0.4; cursor: not-allowed; }
+
+.bb-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.bb-cal-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+
+/* ---------- Messaging Shell ---------- */
+.messages-shell {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 0;
+  min-height: 540px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.conv-list { border-right: 1px solid var(--border); background: var(--bg-secondary); overflow-y: auto; max-height: 620px; }
+
+.conv-item {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  width: 100%;
+  text-align: left;
+  color: var(--text-dark);
+}
+
+.conv-item:hover, .conv-item.active { background: var(--bg-surface); }
+.conv-item.active { border-left: 3px solid var(--accent); }
+
+.chat-panel { display: flex; flex-direction: column; height: 620px; }
+.chat-header { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; background: var(--bg-main); }
+
+.chat-bubble { max-width: 72%; padding: 10px 14px; border-radius: 16px; font-size: 0.92rem; line-height: 1.45; word-wrap: break-word; }
+.chat-bubble.mine { align-self: flex-end; background: var(--accent); color: #FFFFFF; border-bottom-right-radius: 4px; }
+.chat-bubble.theirs { align-self: flex-start; background: var(--bg-secondary); color: var(--text-dark); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.chat-meta { font-size: 0.72rem; opacity: 0.78; margin-top: 4px; }
+.chat-compose { padding: 14px 18px; border-top: 1px solid var(--border); display: flex; gap: 10px; background: var(--bg-surface); }

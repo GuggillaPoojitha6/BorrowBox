@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
   if (!window.auth.requireAuth()) return;
-  await window.navbar.render('bookings');
+  await window.navbar.render('booking-history');
 
   const searchInput = document.getElementById('history-search');
   const statusSelect = document.getElementById('history-status');
@@ -86,10 +86,25 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="summary-row"><span>Owner</span><strong>${window.utils.escapeHtml(b.owner.fullName)}</strong></div>
       <div class="summary-row"><span>Borrower</span><strong>${window.utils.escapeHtml(b.borrower.fullName)}</strong></div>
       <div class="summary-row"><span>Dates</span><strong>${b.startDate} to ${b.endDate} (${b.rentalDays} days)</strong></div>
-      <div class="summary-row"><span>Estimated Rental Amount</span><strong>${window.utils.formatCurrency(b.totalRent)}</strong></div>
+      <div class="summary-row"><span>Rental Amount</span><strong>${window.utils.formatCurrency(b.rentalAmount || b.totalRent)}</strong></div>
       <div class="summary-row"><span>Security Deposit</span><strong>${window.utils.formatCurrency(b.securityDeposit)}</strong></div>
       <div class="summary-row"><span>Status</span>${window.utils.statusBadge(b.bookingStatus)}</div>
-      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px">
+      ${b.payment ? `<div class="summary-row"><span>Manual Exchange</span><span>${window.utils.statusBadge(b.payment.paymentStatus)}</span></div>` : ''}
+      ${b.deposit ? `<div class="summary-row"><span>Deposit Ledger</span><span>${window.utils.statusBadge(b.deposit.refundStatus)}</span></div>` : ''}
+      ${b.statusHistory && b.statusHistory.length ? `
+        <div style="margin-top:14px">
+          <strong>Status History</strong>
+          <div class="timeline-list">
+            ${b.statusHistory.map((h) => `
+              <div class="timeline-item">
+                <div><strong>${window.utils.escapeHtml(h.toStatus)}</strong> • <span style="color:var(--text-secondary)">${window.utils.formatDateTime(h.changedAt)}</span></div>
+                <div style="font-size:0.82rem;color:var(--text-secondary)">${window.utils.escapeHtml(h.notes || '')}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+      <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">
         <a href="product-details.html?id=${b.productId}" class="btn btn-outline btn-sm">View Product</a>
         <a href="disputes.html?bookingId=${b.bookingId}" class="btn btn-secondary btn-sm">Raise Dispute</a>
       </div>

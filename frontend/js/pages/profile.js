@@ -1,6 +1,18 @@
 document.addEventListener('DOMContentLoaded', async () => {
   if (!window.auth.requireAuth()) return;
-  await window.navbar.render('home');
+  await window.navbar.render('profile');
+
+  let selectedCoords = null;
+
+  function updateCoordsHint() {
+    const hint = document.getElementById('prof-coords-hint');
+    if (!hint) return;
+    if (selectedCoords) {
+      hint.textContent = `Selected coordinates: ${selectedCoords.latitude.toFixed(4)}, ${selectedCoords.longitude.toFixed(4)} (kept private)`;
+    } else {
+      hint.textContent = 'Click or drag the marker to update coordinates. Exact coordinates are never shown publicly.';
+    }
+  }
 
   function renderProfile(user) {
     window.auth.updateCachedUser(user);
@@ -13,6 +25,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('prof-city').value = user.city || '';
     document.getElementById('prof-area').value = user.area || '';
     document.getElementById('my-reviews-link').href = 'reviews.html?userId=' + user.userId;
+
+    if (user.latitude != null && user.longitude != null) {
+      selectedCoords = { latitude: Number(user.latitude), longitude: Number(user.longitude) };
+    }
+    updateCoordsHint();
+
+    if (window.borrowBoxMap) {
+      window.borrowBoxMap.init('profile-map', {
+        latitude: selectedCoords ? selectedCoords.latitude : undefined,
+        longitude: selectedCoords ? selectedCoords.longitude : undefined,
+        popupText: 'Your area pin',
+        onChange: (coords) => {
+          selectedCoords = coords;
+          updateCoordsHint();
+        }
+      });
+    }
   }
 
   try {
@@ -20,6 +49,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderProfile(user);
   } catch (err) {
     window.utils.showToast(err.message, 'error');
+  }
+
+  const geoBtn = document.getElementById('prof-geo-btn');
+  if (geoBtn) {
+    geoBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        window.utils.showToast('Geolocation is unavailable. Please enter your city manually.', 'error');
+        return;
+      }
+      geoBtn.disabled = true;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          selectedCoords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+          if (window.borrowBoxMap) {
+            window.borrowBoxMap.setLocation(selectedCoords.latitude, selectedCoords.longitude, 15);
+          }
+          updateCoordsHint();
+          window.utils.showToast('Map pin updated to your current location');
+          geoBtn.disabled = false;
+        },
+        () => {
+          window.utils.showToast('Location permission denied or unavailable. Use the map or type manually.', 'error');
+          geoBtn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
   }
 
   document.getElementById('upload-avatar-btn').addEventListener('click', async () => {
@@ -35,7 +91,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderProfile(updated);
       fileInput.value = '';
       window.utils.showToast('Profile photo updated!');
-      window.navbar.render('home');
+      window.navbar.render('profile');
     } catch (err) {
       window.utils.showToast(err.message, 'error');
     }
@@ -52,13 +108,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         fullName: document.getElementById('prof-name').value.trim(),
         mobileNumber: document.getElementById('prof-mobile').value.trim(),
         city,
-        area
+        area,
+        latitude: selectedCoords ? selectedCoords.latitude : null,
+        longitude: selectedCoords ? selectedCoords.longitude : null
       });
       localStorage.setItem('bb_city', city);
       localStorage.setItem('bb_area', area);
+      if (selectedCoords) {
+        localStorage.setItem('bb_latitude', String(selectedCoords.latitude));
+        localStorage.setItem('bb_longitude', String(selectedCoords.longitude));
+      }
       renderProfile(updated);
       window.utils.showToast('Profile saved successfully');
-      window.navbar.render('home');
+      window.navbar.render('profile');
     } catch (err) {
       window.utils.showToast(err.message, 'error');
     } finally {

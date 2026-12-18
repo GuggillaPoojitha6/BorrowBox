@@ -5,77 +5,126 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Create Account — BorrowBox</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-  <div class="auth-split">
-    <section class="auth-hero">
-      <div class="mint-circle" style="width:240px;height:240px;top:-60px;right:-60px;opacity:0.75"></div>
-      <div class="auth-hero-content">
-        <a href="home.html" class="brand">
-          <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
-          <span>BorrowBox</span>
-        </a>
-        <h1>Join BorrowBox</h1>
-        <div class="auth-tagline">One Account • Owner & Borrower</div>
-        <p class="auth-desc">List unused household products or borrow what you need nearby — all from one account.</p>
+  <div class="auth-page-shell">
+    <div class="auth-bg-layer" aria-hidden="true">
+      <div class="auth-grid-dots"></div>
+      <div class="organic-blob float-slow" data-parallax="10" style="width:380px;height:380px;top:-110px;left:-100px;"></div>
+      <div class="organic-blob-soft float-delayed" data-parallax="-12" style="width:240px;height:240px;bottom:-70px;right:-60px;"></div>
+      <span class="bg-particle" style="width:8px;height:8px;top:24%;left:45%;"></span>
+      <span class="bg-particle" style="width:7px;height:7px;bottom:18%;right:6%;animation-delay:1.5s;"></span>
+      <img src="../assets/images/items/dslr-camera.svg" alt="" class="bg-floating-product speed-a" data-parallax="14" style="width:105px;top:12%;right:4%;">
+      <img src="../assets/images/items/power-drill.svg" alt="" class="bg-floating-product speed-b" data-parallax="-12" style="width:100px;bottom:5%;left:3%;">
+    </div>
+
+    <header class="auth-topbar">
+      <a href="../index.html" class="brand">
+        <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
+        <span>BorrowBox</span>
+      </a>
+      <div class="auth-topbar-right">
+        <span>Already have an account? <a href="login.html" class="auth-signup-link">Sign In</a></span>
+        <button type="button" class="theme-switch-pill" data-theme-toggle title="Switch Theme" aria-label="Switch Theme">
+          <i data-lucide="sun" style="width:16px;height:16px"></i><span class="theme-switch-label">Bright Mode</span>
+        </button>
       </div>
-      <div class="auth-illustration" id="exchange-illustration"></div>
-    </section>
+    </header>
 
-    <section class="auth-form-panel">
-      <div class="auth-card">
-        <h2>Create Account</h2>
-        <p class="subtitle">Start sharing and borrowing in your city in under a minute.</p>
+    <main class="auth-split">
+      <section class="auth-hero">
+        <div class="auth-hero-content">
+          <h1 class="auth-hero-title">
+            BorrowBox
+            <span class="accent-line">Share &bull; Rent &bull; Save</span>
+          </h1>
+          <p class="auth-desc">
+            Create one account to borrow drills, DSLR cameras, projectors, headphones, and outdoor kits &mdash; or rent out your own unused equipment safely.
+          </p>
+        </div>
 
-        <div id="register-alert" class="alert alert-error" style="display:none"></div>
-
-        <form id="register-form">
-          <div class="form-group">
-            <label class="form-label" for="fullName">Full name</label>
-            <input class="form-control" id="fullName" type="text" required minlength="2" placeholder="Aarav Mehta">
+        <div class="auth-showcase-stage" aria-hidden="true">
+          <div class="showcase-float-item speed-a" data-parallax="8" style="width:225px;height:152px;top:6px;left:0;">
+            <img src="../assets/images/items/dslr-camera.svg" alt="">
           </div>
-
-          <div class="form-group">
-            <label class="form-label" for="email">Email</label>
-            <input class="form-control" id="email" type="email" required placeholder="aarav@example.com">
+          <div class="showcase-float-item speed-b" data-parallax="-10" style="width:210px;height:142px;top:24px;left:242px;">
+            <img src="../assets/images/items/laptop-workstation.svg" alt="">
           </div>
-
-          <div class="form-group">
-            <label class="form-label" for="mobileNumber">Mobile number</label>
-            <input class="form-control" id="mobileNumber" type="tel" required placeholder="+91 9876543210">
+          <div class="showcase-float-item speed-c" data-parallax="12" style="width:195px;height:132px;top:134px;left:118px;">
+            <img src="../assets/images/items/power-tool-kit.svg" alt="">
           </div>
+          <div class="showcase-float-item speed-a" data-parallax="-8" style="width:142px;height:100px;top:162px;left:336px;">
+            <img src="../assets/images/items/headphones.svg" alt="">
+          </div>
+        </div>
+      </section>
 
-          <div class="grid-2">
+      <section class="auth-form-panel">
+        <div class="auth-card">
+          <h2>Create Account</h2>
+          <p class="subtitle">Join BorrowBox in under a minute.</p>
+
+          <div id="register-alert" class="alert alert-error" style="display:none"></div>
+
+          <form id="register-form">
             <div class="form-group">
-              <label class="form-label" for="password">Password</label>
-              <input class="form-control" id="password" type="password" required minlength="6" placeholder="Min 6 characters">
+              <label class="form-label" for="fullName">Full name</label>
+              <input class="form-control" id="fullName" type="text" required minlength="2" placeholder="Aarav Mehta">
             </div>
+
             <div class="form-group">
-              <label class="form-label" for="confirmPassword">Confirm password</label>
-              <input class="form-control" id="confirmPassword" type="password" required minlength="6" placeholder="Re-enter password">
+              <label class="form-label" for="email">Email</label>
+              <input class="form-control" id="email" type="email" required placeholder="aarav@example.com">
             </div>
-          </div>
 
-          <div class="form-group">
-            <label class="checkbox-label">
-              <input type="checkbox" id="acceptTerms" required>
-              <span>I accept the BorrowBox <strong>Terms and Conditions</strong> and peer-to-peer meetup guidelines.</span>
-            </label>
-          </div>
+            <div class="form-group">
+              <label class="form-label" for="mobileNumber">Mobile number</label>
+              <input class="form-control" id="mobileNumber" type="tel" required placeholder="+91 9876543210">
+            </div>
 
-          <button type="submit" class="btn btn-primary btn-block btn-lg" id="register-submit-btn">Create Account</button>
-        </form>
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <div class="input-icon-wrap">
+                  <input class="form-control" id="password" type="password" required minlength="6" placeholder="Min 6 characters">
+                  <button type="button" class="input-toggle-btn" id="toggle-reg-pwd" aria-label="Show password">
+                    <i data-lucide="eye" style="width:18px;height:18px"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="confirmPassword">Confirm password</label>
+                <div class="input-icon-wrap">
+                  <input class="form-control" id="confirmPassword" type="password" required minlength="6" placeholder="Re-enter password">
+                  <button type="button" class="input-toggle-btn" id="toggle-reg-confirm" aria-label="Show confirm password">
+                    <i data-lucide="eye" style="width:18px;height:18px"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
 
-        <p style="text-align:center;margin-top:20px;color:var(--text-secondary);font-size:0.92rem">
-          Already have an account? <a href="login.html" style="color:var(--accent);font-weight:700">Sign In</a>
-        </p>
-      </div>
-    </section>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="acceptTerms" required>
+                <span>I accept the BorrowBox <strong>Terms and Conditions</strong> and peer-to-peer meetup guidelines.</span>
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-pill btn-block btn-lg" id="register-submit-btn">Create Account</button>
+          </form>
+
+          <p style="text-align:center;margin-top:20px;color:var(--text-secondary);font-size:0.92rem">
+            Already have an account? <a href="login.html" style="color:var(--accent-dark);font-weight:700">Sign In</a>
+          </p>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>

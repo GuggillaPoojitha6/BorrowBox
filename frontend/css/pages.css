@@ -1,175 +1,35 @@
 /* ==========================================================================
-   Page-Specific Layouts (Auth Split, Location, Role Select, Home, Details, Forms)
+   Standalone Role Selection & Location Picker Utilities
    ========================================================================== */
 
-/* ---------- Decorative Mint Circles ---------- */
 .mint-bg-canvas {
   position: relative;
   min-height: 100vh;
-  background: var(--bg-secondary);
+  background: var(--auth-bg);
   overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .mint-circle {
   position: absolute;
   border-radius: 50%;
-  background: var(--bg-mint);
+  background: var(--blob-color-alt);
   pointer-events: none;
   z-index: 0;
-}
-
-/* ---------- Module 1: Auth Split Screen ---------- */
-.auth-split {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  background: var(--bg-main);
-}
-
-.auth-hero {
-  position: relative;
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border);
-  padding: 48px 56px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-}
-
-.auth-hero-content {
-  position: relative;
-  z-index: 2;
-  max-width: 480px;
-}
-
-.auth-hero h1 {
-  font-size: 2.6rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  margin: 22px 0 8px;
-}
-
-.auth-tagline {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-mint);
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.auth-desc {
-  margin-top: 16px;
-  color: var(--text-secondary);
-  font-size: 1.05rem;
-}
-
-.floating-icons-row {
-  display: flex;
-  gap: 14px;
-  margin-top: 26px;
-}
-
-.floating-icon-chip {
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: var(--bg-main);
-  border: 1px solid var(--border);
-  color: var(--accent);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: var(--shadow-sm);
-}
-
-.auth-illustration {
-  position: relative;
-  z-index: 2;
-  margin-top: 28px;
-  max-width: 460px;
-}
-
-.auth-form-panel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 32px;
-  background: var(--bg-main);
-}
-
-.auth-card {
-  width: 100%;
-  max-width: 430px;
-}
-
-.auth-card h2 {
-  margin: 0 0 6px;
-  font-size: 1.85rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.auth-card .subtitle {
-  color: var(--text-secondary);
-  margin: 0 0 26px;
-  font-size: 0.95rem;
-}
-
-.auth-row-between {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  font-size: 0.88rem;
-}
-
-.checkbox-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  color: var(--text-dark);
-  font-size: 0.9rem;
-}
-
-.checkbox-label input[type="checkbox"] {
-  accent-color: var(--accent);
-  width: 16px;
-  height: 16px;
-}
-
-/* ---------- Module 2: Location Selection ---------- */
-.centered-stage {
-  position: relative;
-  z-index: 1;
-  min-height: calc(100vh - var(--nav-height));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px;
 }
 
 .location-card {
   width: 100%;
   max-width: 680px;
-  background: var(--bg-main);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
-  padding: 40px;
+  box-shadow: var(--shadow-lg);
+  padding: 36px;
 }
 
-.city-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 14px 0 22px;
-}
+.city-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 22px; }
 
 .city-chip {
   display: inline-flex;
@@ -180,410 +40,104 @@
   border: 1px solid var(--border);
   background: var(--bg-secondary);
   color: var(--text-dark);
-  font-size: 0.88rem;
+  font-size: 0.87rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.16s ease;
 }
 
-.city-chip:hover, .city-chip.active {
-  background: var(--bg-mint);
-  border-color: var(--accent);
-  color: var(--accent);
-}
+.city-chip:hover, .city-chip.active { background: var(--bg-mint); border-color: var(--accent); color: var(--accent-dark); }
 
-/* ---------- Module 3: Role Selection ---------- */
-.role-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px;
-  max-width: 920px;
+/* ---------- Standalone Role Selection Page ---------- */
+.role-standalone-header {
+  position: relative;
+  z-index: 10;
   width: 100%;
-}
-
-.role-card {
-  background: var(--bg-main);
-  border: 2px solid var(--border);
-  border-radius: var(--radius-xl);
-  padding: 36px 32px;
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.role-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--accent);
-  box-shadow: var(--shadow-lg);
-}
-
-.role-icon-circle {
-  width: 78px;
-  height: 78px;
-  border-radius: 22px;
-  background: var(--bg-mint);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-
-.role-card h2 {
-  margin: 0 0 10px;
-  font-size: 1.55rem;
-}
-
-.role-card p {
-  margin: 0 0 24px;
-  color: var(--text-secondary);
-  max-width: 300px;
-}
-
-.role-bottom-icons {
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  color: var(--text-secondary);
-}
-
-/* ---------- Module 4: Borrower Homepage Search & Categories ---------- */
-.search-banner {
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border);
-  padding: 26px 0 22px;
-}
-
-.airbnb-search-bar {
-  background: var(--bg-main);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
-  padding: 10px;
-  display: grid;
-  grid-template-columns: 1.1fr 1.4fr 1.1fr auto;
-  gap: 8px;
-  align-items: center;
-}
-
-.search-field {
-  padding: 6px 14px;
-  border-right: 1px solid var(--border);
-}
-
-.search-field:last-of-type {
-  border-right: none;
-}
-
-.search-field label {
-  display: block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-dark);
-  margin-bottom: 2px;
-}
-
-.search-field input {
-  width: 100%;
-  border: none;
-  background: transparent;
-  font-size: 0.92rem;
-  color: var(--text-dark);
-  outline: none;
-}
-
-.category-strip {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  overflow-x: auto;
-  padding: 18px 0 8px;
-  scrollbar-width: none;
-}
-
-.category-strip::-webkit-scrollbar { display: none; }
-
-.category-pill {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.16s ease;
-}
-
-.category-pill:hover {
-  background: var(--bg-secondary);
-  color: var(--text-dark);
-}
-
-.category-pill.active {
-  background: var(--bg-mint);
-  color: var(--accent);
-  border-color: rgba(21, 157, 135, 0.25);
-}
-
-.filter-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 14px 0 22px;
-}
-
-.filter-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.filter-controls .form-control,
-.filter-controls .form-select {
-  width: auto;
-  min-width: 135px;
-  padding: 8px 12px;
-  font-size: 0.88rem;
-}
-
-/* ---------- Module 5: Product Details + Sticky Booking Card ---------- */
-.details-layout {
-  display: grid;
-  grid-template-columns: 1.45fr 0.95fr;
-  gap: 36px;
-  align-items: start;
-}
-
-.gallery-main {
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--bg-secondary);
-  aspect-ratio: 16 / 10;
-}
-
-.gallery-main img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.gallery-thumbs {
-  display: flex;
-  gap: 10px;
-  margin-top: 12px;
-  overflow-x: auto;
-}
-
-.gallery-thumb {
-  width: 84px;
-  height: 64px;
-  border-radius: var(--radius-sm);
-  border: 2px solid var(--border);
-  overflow: hidden;
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 0;
-  background: var(--bg-secondary);
-}
-
-.gallery-thumb.active {
-  border-color: var(--accent);
-}
-
-.gallery-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.sticky-booking-card {
-  position: sticky;
-  top: calc(var(--nav-height) + 20px);
-  background: var(--bg-main);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
-  padding: 26px;
-}
-
-.price-summary-box {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
-  margin: 16px 0;
-}
-
-.summary-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.92rem;
-  padding: 5px 0;
-  color: var(--text-dark);
-}
-
-.summary-row.total {
-  border-top: 1px solid var(--border);
-  margin-top: 8px;
-  padding-top: 10px;
-  font-weight: 800;
-  font-size: 1rem;
-}
-
-/* ---------- Module 6: Owner Dashboard Stats ---------- */
-.stat-card {
-  background: var(--bg-main);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 20px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
 }
 
-.stat-value {
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: var(--text-dark);
-  line-height: 1.1;
-}
-
-.stat-label {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-top: 4px;
-}
-
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: var(--bg-mint);
-  color: var(--accent);
+.role-standalone-main {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  max-width: 1020px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 12px 24px 48px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  gap: 28px;
 }
 
-/* ---------- Module 7: Upload Image Previews ---------- */
-.upload-dropzone {
-  border: 2px dashed var(--accent);
-  border-radius: var(--radius-lg);
-  background: var(--bg-secondary);
-  padding: 26px 18px;
-  text-align: center;
-  cursor: pointer;
-  transition: background-color 0.16s ease;
-}
-
-.upload-dropzone:hover {
-  background: var(--bg-mint);
-}
-
-.preview-grid {
+.role-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 12px;
-  margin-top: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  width: 100%;
 }
 
-.preview-item {
-  position: relative;
-  aspect-ratio: 1;
-  border-radius: var(--radius-md);
+.role-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s var(--ease-out), border-color 0.2s ease, box-shadow 0.25s var(--ease-out);
+  animation: modalPop 0.35s var(--ease-out);
 }
 
-.preview-item img {
+.role-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+}
+
+.role-card-media {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+
+.role-card-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.4s var(--ease-out);
 }
 
-.preview-remove {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(23, 43, 58, 0.85);
-  color: #FFFFFF;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
+.role-card:hover .role-card-media img { transform: scale(1.04); }
 
-/* ---------- Booking Row Card ---------- */
-.booking-card {
-  display: grid;
-  grid-template-columns: 110px 1fr auto;
-  gap: 18px;
-  align-items: center;
-  padding: 18px;
-  background: var(--bg-main);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  margin-bottom: 14px;
-}
-
-.booking-thumb {
-  width: 110px;
-  height: 88px;
-  border-radius: var(--radius-md);
-  object-fit: cover;
-  background: var(--bg-secondary);
-}
-
-.booking-actions {
+.role-card-body {
+  padding: 26px 28px 28px;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: 8px;
+  flex: 1;
 }
 
-/* ---------- Responsive ---------- */
-@media (max-width: 960px) {
-  .auth-split { grid-template-columns: 1fr; }
-  .auth-hero { display: none; }
-  .role-grid { grid-template-columns: 1fr; }
-  .airbnb-search-bar {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    padding: 14px;
-  }
-  .search-field {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-    padding: 8px 4px;
-  }
-  .details-layout { grid-template-columns: 1fr; }
-  .sticky-booking-card { position: static; }
-  .booking-card { grid-template-columns: 1fr; }
-  .booking-thumb { width: 100%; height: 180px; }
-  .booking-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+.role-card-body h2 { margin: 8px 0 8px; font-size: 1.5rem; color: var(--text-navy); }
+.role-card-body > p { margin: 0 0 16px; color: var(--text-secondary); font-size: 0.94rem; }
+
+.role-compare-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--text-dark);
 }
+
+.role-compare-list li { display: flex; align-items: center; gap: 8px; }
+.role-card-body .btn { margin-top: auto; }

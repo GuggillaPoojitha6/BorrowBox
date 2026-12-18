@@ -1,6 +1,12 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const illEl = document.getElementById('exchange-illustration');
-  if (illEl) illEl.innerHTML = window.utils.getExchangeIllustrationSvg();
+  const brandLink = document.getElementById('login-brand-link');
+  if (brandLink) brandLink.href = '../index.html';
+
+  window.bbTheme.set(window.bbTheme.get());
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => window.bbTheme.toggle());
+  });
+  window.utils.initBackgroundParallax();
   window.utils.renderIcons();
 
   const params = new URLSearchParams(window.location.search);
@@ -24,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
     alertEl.style.display = 'none';
     const btn = document.getElementById('login-submit-btn');
     btn.disabled = true;
-    btn.textContent = 'Signing in...';
+    btn.innerHTML = '<span>Signing in...</span>';
 
     try {
       const data = await window.api.post('/auth/login', {
@@ -34,12 +40,26 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       window.auth.setSession(data.token, data.user);
       window.utils.showToast('Welcome back, ' + data.user.fullName + '!');
-      window.location.href = 'role-select.html';
+
+      if (window.auth.isAdmin()) {
+        window.location.href = 'admin-dashboard.html';
+        return;
+      }
+
+      const activeRole = localStorage.getItem('bb_active_role') || (data.user && data.user.preferredRole);
+      if (activeRole === 'OWNER') {
+        window.location.href = 'owner-dashboard.html';
+      } else if (activeRole === 'BORROWER') {
+        window.location.href = 'home.html';
+      } else {
+        window.location.href = 'role-select.html';
+      }
     } catch (err) {
       alertEl.textContent = err.message;
       alertEl.style.display = 'block';
       btn.disabled = false;
-      btn.textContent = 'Sign In';
+      btn.innerHTML = '<span>Sign In</span><i data-lucide="arrow-right" style="width:18px;height:18px"></i>';
+      window.utils.renderIcons();
     }
   });
 });

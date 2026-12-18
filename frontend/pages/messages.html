@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages — BorrowBox</title>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/product-details.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div id="navbar-root"></div>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <span class="badge badge-mint">Peer-to-Peer Chat</span>
+          <h1 class="page-title" style="margin-top:6px">Messages</h1>
+          <p class="page-subtitle">Coordinate pickup, meetup times, manual exchange, and return handovers directly.</p>
+        </div>
+        <a href="home.html" class="btn btn-outline btn-sm">Browse Listings</a>
+      </div>
+
+      <div id="messages-root">
+        <div class="spinner-wrap"><div class="spinner"></div><span>Loading conversations...</span></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-root"></div>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/utils.js"></script>
+  <script src="../js/navbar.js"></script>
+  <script src="../js/pages/messages.js"></script>
+</body>
+</html>

@@ -1,7 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const illEl = document.getElementById('exchange-illustration');
-  if (illEl) illEl.innerHTML = window.utils.getExchangeIllustrationSvg();
+  window.bbTheme.set(window.bbTheme.get());
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => window.bbTheme.toggle());
+  });
+  window.utils.initBackgroundParallax();
   window.utils.renderIcons();
+
+  function wireToggle(btnId, inputId) {
+    const btn = document.getElementById(btnId);
+    const input = document.getElementById(inputId);
+    if (!btn || !input) return;
+    btn.addEventListener('click', () => {
+      const hidden = input.type === 'password';
+      input.type = hidden ? 'text' : 'password';
+      btn.innerHTML = `<i data-lucide="${hidden ? 'eye-off' : 'eye'}" style="width:18px;height:18px"></i>`;
+      window.utils.renderIcons();
+    });
+  }
+  wireToggle('toggle-reg-pwd', 'password');
+  wireToggle('toggle-reg-confirm', 'confirmPassword');
 
   const alertEl = document.getElementById('register-alert');
   document.getElementById('register-form').addEventListener('submit', async (e) => {

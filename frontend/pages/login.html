@@ -5,88 +5,129 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In — BorrowBox</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-  <div class="auth-split">
-    <!-- Left Section -->
-    <section class="auth-hero">
-      <div class="mint-circle" style="width:260px;height:260px;top:-70px;right:-70px;opacity:0.75"></div>
-      <div class="mint-circle" style="width:160px;height:160px;bottom:40px;left:-50px;opacity:0.65"></div>
+  <div class="auth-page-shell">
+    <!-- Layered Background Shapes, Particles & Floating Product Assets (Non-Interactive) -->
+    <div class="auth-bg-layer" aria-hidden="true">
+      <div class="auth-grid-dots"></div>
+      <div class="organic-blob float-slow" data-parallax="10" style="width:420px;height:420px;top:-140px;left:-120px;"></div>
+      <div class="organic-blob-soft float-delayed" data-parallax="-12" style="width:280px;height:280px;bottom:-90px;left:16%;"></div>
+      <div class="organic-blob float-delayed" data-parallax="14" style="width:320px;height:320px;bottom:-100px;right:-100px;"></div>
 
-      <div class="auth-hero-content">
-        <a href="home.html" class="brand">
-          <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
-          <span>BorrowBox</span>
-        </a>
-        <h1>BorrowBox</h1>
-        <div class="auth-tagline">Share • Rent • Earn</div>
-        <p class="auth-desc">A smarter way to access and share products in your city.</p>
+      <!-- Subtle Decorative Particles -->
+      <span class="bg-particle" style="width:8px;height:8px;top:20%;left:46%;"></span>
+      <span class="bg-particle" style="width:6px;height:6px;top:68%;left:48%;animation-delay:1.4s;"></span>
+      <span class="bg-particle" style="width:10px;height:10px;top:14%;right:8%;animation-delay:2.2s;"></span>
 
-        <div class="floating-icons-row">
-          <span class="floating-icon-chip" title="Furniture"><i data-lucide="armchair" style="width:20px;height:20px"></i></span>
-          <span class="floating-icon-chip" title="Home"><i data-lucide="home" style="width:20px;height:20px"></i></span>
-          <span class="floating-icon-chip" title="Boxes"><i data-lucide="package" style="width:20px;height:20px"></i></span>
-          <span class="floating-icon-chip" title="Lamp"><i data-lucide="lamp" style="width:20px;height:20px"></i></span>
-          <span class="floating-icon-chip" title="Direct Meetup"><i data-lucide="handshake" style="width:20px;height:20px"></i></span>
-        </div>
+      <!-- Floating Product Assets in Safe Outer Margins -->
+      <img src="../assets/images/items/dslr-camera.svg" alt="" class="bg-floating-product speed-a" data-parallax="16" style="width:110px;top:10%;right:4%;transform:rotate(8deg);">
+      <img src="../assets/images/items/headphones.svg" alt="" class="bg-floating-product speed-b" data-parallax="-14" style="width:105px;bottom:6%;right:3%;transform:rotate(-8deg);">
+      <img src="../assets/images/items/power-drill.svg" alt="" class="bg-floating-product speed-c" data-parallax="12" style="width:105px;bottom:5%;left:3%;transform:rotate(6deg);">
+    </div>
+
+    <!-- Top Branding Bar -->
+    <header class="auth-topbar">
+      <a href="../index.html" class="brand" id="login-brand-link">
+        <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
+        <span>BorrowBox</span>
+      </a>
+      <div class="auth-topbar-right">
+        <span>Don't have an account? <a href="register.html" class="auth-signup-link">Sign up</a></span>
+        <button type="button" class="theme-switch-pill" data-theme-toggle title="Switch Theme" aria-label="Switch Theme">
+          <i data-lucide="sun" style="width:16px;height:16px"></i><span class="theme-switch-label">Bright Mode</span>
+        </button>
       </div>
+    </header>
 
-      <div class="auth-illustration" id="exchange-illustration"></div>
-    </section>
-
-    <!-- Right Section -->
-    <section class="auth-form-panel">
-      <div class="auth-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-          <a href="location.html" class="btn btn-outline btn-sm"><i data-lucide="map-pin" style="width:14px;height:14px;color:var(--accent)"></i> Location</a>
-          <a href="home.html" style="font-size:0.86rem;color:var(--accent);font-weight:600">Browse as guest →</a>
+    <!-- Split Screen Composition -->
+    <main class="auth-split">
+      <!-- Left Marketing & Natural Product Showcase -->
+      <section class="auth-hero">
+        <div class="auth-hero-content">
+          <h1 class="auth-hero-title">
+            BorrowBox
+            <span class="accent-line">Share &bull; Rent &bull; Save</span>
+          </h1>
+          <p class="auth-desc">
+            BorrowBox &mdash; Share. Rent. Save. Access power drills, DSLR cameras, laptops, headphones, and equipment from neighbours in your city, or rent out your own unused gear.
+          </p>
         </div>
 
-        <h2>Welcome Back</h2>
-        <p class="subtitle">Sign in to manage your rentals, bookings, and city listings.</p>
-
-        <div id="login-alert" class="alert alert-error" style="display:none"></div>
-
-        <form id="login-form">
-          <div class="form-group">
-            <label class="form-label" for="email">Email address</label>
-            <input class="form-control" id="email" type="email" required placeholder="you@example.com">
+        <div class="auth-showcase-stage" aria-hidden="true">
+          <div class="showcase-float-item speed-a" data-parallax="8" style="width:225px;height:152px;top:6px;left:0;">
+            <img src="../assets/images/items/dslr-camera.svg" alt="">
           </div>
+          <div class="showcase-float-item speed-b" data-parallax="-10" style="width:210px;height:142px;top:24px;left:242px;">
+            <img src="../assets/images/items/laptop-workstation.svg" alt="">
+          </div>
+          <div class="showcase-float-item speed-c" data-parallax="12" style="width:195px;height:132px;top:134px;left:118px;">
+            <img src="../assets/images/items/power-tool-kit.svg" alt="">
+          </div>
+          <div class="showcase-float-item speed-a" data-parallax="-8" style="width:142px;height:100px;top:162px;left:336px;">
+            <img src="../assets/images/items/headphones.svg" alt="">
+          </div>
+        </div>
+      </section>
 
-          <div class="form-group">
-            <label class="form-label" for="password">Password</label>
-            <div class="input-icon-wrap">
-              <input class="form-control" id="password" type="password" required placeholder="Enter your password">
-              <button type="button" class="input-toggle-btn" id="toggle-pwd-btn" aria-label="Show password">
-                <i data-lucide="eye" style="width:18px;height:18px"></i>
-              </button>
+      <!-- Right Elevated Login Card -->
+      <section class="auth-form-panel">
+        <div class="auth-card">
+          <h2>Welcome Back!</h2>
+          <p class="subtitle">Sign in to continue to BorrowBox</p>
+
+          <div id="login-alert" class="alert alert-error" style="display:none"></div>
+
+          <form id="login-form">
+            <div class="form-group">
+              <label class="form-label" for="email">Email address</label>
+              <div class="input-icon-wrap input-icon-left">
+                <span class="input-lead-icon"><i data-lucide="mail" style="width:17px;height:17px"></i></span>
+                <input class="form-control" id="email" type="email" required autocomplete="email" placeholder="Email address">
+              </div>
             </div>
+
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <div class="input-icon-wrap input-icon-left">
+                <span class="input-lead-icon"><i data-lucide="lock" style="width:17px;height:17px"></i></span>
+                <input class="form-control" id="password" type="password" required autocomplete="current-password" placeholder="Password">
+                <button type="button" class="input-toggle-btn" id="toggle-pwd-btn" aria-label="Show password">
+                  <i data-lucide="eye" style="width:18px;height:18px"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="auth-row-between">
+              <label class="checkbox-label">
+                <input type="checkbox" id="remember-me"> Remember me
+              </label>
+              <a href="forgot-password.html" style="color:var(--accent-dark);font-weight:600">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-pill btn-block btn-lg" id="login-submit-btn">
+              <span>Sign In</span>
+              <i data-lucide="arrow-right" style="width:18px;height:18px"></i>
+            </button>
+          </form>
+
+          <p style="text-align:center;margin-top:22px;color:var(--text-secondary);font-size:0.92rem">
+            Don't have an account? <a href="register.html" style="color:var(--accent-dark);font-weight:700">Sign up</a>
+          </p>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);font-size:0.82rem">
+            <a href="home.html" style="color:var(--text-secondary)">Explore Marketplace</a>
+            <a href="admin-login.html" style="color:var(--text-secondary);font-weight:600">Admin Portal &rarr;</a>
           </div>
-
-          <div class="auth-row-between">
-            <label class="checkbox-label">
-              <input type="checkbox" id="remember-me"> Remember me
-            </label>
-            <a href="forgot-password.html" style="color:var(--accent);font-weight:600">Forgot password?</a>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-block btn-lg" id="login-submit-btn">Sign In</button>
-        </form>
-
-        <p style="text-align:center;margin-top:22px;color:var(--text-secondary);font-size:0.92rem">
-          Don't have an account? <a href="register.html" style="color:var(--accent);font-weight:700">Sign up</a>
-        </p>
-
-        <div style="text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
-          <a href="admin-login.html" style="font-size:0.82rem;color:var(--text-secondary)">Admin Portal Login →</a>
         </div>
-      </div>
-    </section>
+      </section>
+    </main>
   </div>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>

@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Booking History — BorrowBox</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
@@ -24,10 +26,15 @@
           <select class="form-select" id="history-status">
             <option value="">All statuses</option>
             <option value="PENDING">Pending</option>
-            <option value="ACCEPTED">Accepted</option>
+            <option value="APPROVED">Approved</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="ACTIVE">Active</option>
+            <option value="RETURN_REQUESTED">Return Requested</option>
+            <option value="RETURNED">Returned</option>
             <option value="COMPLETED">Completed</option>
             <option value="REJECTED">Rejected</option>
             <option value="CANCELLED">Cancelled</option>
+            <option value="DISPUTED">Disputed</option>
           </select>
         </div>
       </div>
@@ -48,7 +55,6 @@
 
   <div id="footer-root"></div>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>

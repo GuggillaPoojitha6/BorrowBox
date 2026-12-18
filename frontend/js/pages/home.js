@@ -1,6 +1,4 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  await window.navbar.render('home');
-
   const params = new URLSearchParams(window.location.search);
   const loc = window.auth.getLocation();
 
@@ -11,6 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     minPrice: '',
     maxPrice: '',
     condition: '',
+    pricingPeriod: '',
     startDate: '',
     endDate: '',
     sort: 'newest',
@@ -26,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const minInput = document.getElementById('filter-min-price');
   const maxInput = document.getElementById('filter-max-price');
   const condSelect = document.getElementById('filter-condition');
+  const periodSelect = document.getElementById('filter-period');
   const sortSelect = document.getElementById('filter-sort');
 
   cityInput.value = state.city;
@@ -34,35 +34,88 @@ document.addEventListener('DOMContentLoaded', async () => {
   startInput.min = todayStr;
   endInput.min = todayStr;
 
-  async function loadCategories() {
-    const strip = document.getElementById('category-strip');
-    try {
-      const categories = await window.api.get('/categories');
-      const allBtn = `
-        <button type="button" class="category-pill ${!state.categoryId ? 'active' : ''}" data-cat="">
-          <i data-lucide="sparkles" style="width:20px;height:20px"></i>
-          <span>All Items</span>
-        </button>
-      `;
-      const catBtns = categories.map((c) => `
-        <button type="button" class="category-pill ${String(state.categoryId) === String(c.categoryId) ? 'active' : ''}" data-cat="${c.categoryId}">
-          <i data-lucide="${window.utils.escapeHtml(c.icon || 'box')}" style="width:20px;height:20px"></i>
-          <span>${window.utils.escapeHtml(c.categoryName)}</span>
-        </button>
-      `).join('');
-      strip.innerHTML = allBtn + catBtns;
-      window.utils.renderIcons();
+  const heroCityBadge = document.getElementById('hero-city-badge');
+  if (heroCityBadge && (state.city || loc.area)) {
+    heroCityBadge.textContent = loc.area && state.city ? `${loc.area}, ${state.city}` : (state.city || 'All Cities');
+  }
 
-      strip.querySelectorAll('.category-pill').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          strip.querySelectorAll('.category-pill').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          state.categoryId = btn.dataset.cat;
-          fetchProducts(true);
-        });
-      });
+  function syncNavCategoryActive() {
+    document.querySelectorAll('#nav-category-strip .category-thumb-pill').forEach((btn) => {
+      btn.classList.toggle('active', String(btn.dataset.cat) === String(state.categoryId));
+    });
+  }
+
+  await window.navbar.render('home', {
+    showCategoryBar: true,
+    selectedCategoryId: state.categoryId,
+    onCategorySelect: (catId) => {
+      state.categoryId = catId;
+      fetchProducts(true);
+      const exploreEl = document.getElementById('explore');
+      if (exploreEl) exploreEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    onCompactSearch: ({ city, q }) => {
+      state.city = city;
+      state.q = q;
+      cityInput.value = city;
+      qInput.value = q;
+      fetchProducts(true);
+      const exploreEl = document.getElementById('explore');
+      if (exploreEl) exploreEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  // Keep Row 1 compact search inputs synced
+  const navCity = document.getElementById('nav-search-city');
+  const navQ = document.getElementById('nav-search-q');
+  if (navCity) navCity.value = state.city;
+  if (navQ) navQ.value = state.q;
+
+  async function loadFeaturedAndNearby() {
+    const featuredWrap = document.getElementById('featured-container');
+    const featuredSection = document.getElementById('featured-section');
+    const nearbyWrap = document.getElementById('nearby-container');
+    const nearbySection = document.getElementById('nearby-section');
+    const nearbyHeading = document.getElementById('nearby-heading');
+
+    featuredWrap.innerHTML = window.utils.renderProductSkeletons(4);
+
+    try {
+      const allRes = await window.api.get('/products?sort=newest&page=0&size=12');
+      const allItems = (allRes && allRes.items) || [];
+
+      const prioritized = [...allItems].sort((a, b) => {
+        const pa = window.utils.getCategoryPriority(a.category && a.category.categoryName);
+        const pb = window.utils.getCategoryPriority(b.category && b.category.categoryName);
+        return pa - pb;
+      }).slice(0, 4);
+
+      if (prioritized.length) {
+        featuredSection.style.display = 'block';
+        featuredWrap.innerHTML = prioritized.map((p) => window.utils.renderProductCard(p)).join('');
+      } else {
+        featuredSection.style.display = 'none';
+      }
+
+      const activeCity = state.city || loc.city || '';
+      if (activeCity) {
+        const nearbyRes = await window.api.get('/products?city=' + encodeURIComponent(activeCity) + '&sort=newest&page=0&size=4');
+        const nearbyItems = (nearbyRes && nearbyRes.items) || [];
+        if (nearbyItems.length) {
+          nearbySection.style.display = 'block';
+          if (nearbyHeading) nearbyHeading.textContent = `Popular Nearby in ${activeCity}`;
+          nearbyWrap.innerHTML = nearbyItems.map((p) => window.utils.renderProductCard(p)).join('');
+        } else {
+          nearbySection.style.display = 'none';
+        }
+      } else {
+        nearbySection.style.display = 'none';
+      }
+
+      window.utils.renderIcons();
     } catch {
-      strip.innerHTML = '';
+      featuredSection.style.display = 'none';
+      nearbySection.style.display = 'none';
     }
   }
 
@@ -75,7 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (reset) {
       state.page = 0;
       state.items = [];
-      container.innerHTML = '<div class="spinner-wrap" style="grid-column:1/-1"><div class="spinner"></div><span>Finding items...</span></div>';
+      container.innerHTML = window.utils.renderProductSkeletons(8);
     }
 
     const qs = new URLSearchParams();
@@ -85,6 +138,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (state.minPrice) qs.set('minPrice', state.minPrice);
     if (state.maxPrice) qs.set('maxPrice', state.maxPrice);
     if (state.condition) qs.set('condition', state.condition);
+    if (state.pricingPeriod) qs.set('pricingPeriod', state.pricingPeriod);
     if (state.startDate && state.endDate) {
       qs.set('startDate', state.startDate);
       qs.set('endDate', state.endDate);
@@ -99,17 +153,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       state.items = reset ? newItems : state.items.concat(newItems);
 
       headingEl.textContent = state.city
-        ? `Available items in ${state.city}`
-        : 'Available items across all cities';
-      countEl.textContent = `${data.totalElements} listing${data.totalElements === 1 ? '' : 's'} found`;
+        ? `Recently Added & Available in ${state.city}`
+        : 'Recently Added Products';
+      const total = Number(data.totalElements || 0);
+      countEl.textContent = `${total} listing${total === 1 ? '' : 's'} found`;
 
       if (!state.items.length) {
+        const emptyImg = window.utils.assetPrefix() + 'images/illustrations/hero-marketplace.svg';
         container.innerHTML = `
           <div class="empty-state" style="grid-column:1/-1">
-            <div class="empty-state-icon"><i data-lucide="package-search" style="width:28px;height:28px"></i></div>
+            <img src="${window.utils.escapeHtml(emptyImg)}" alt="No matching rentals">
             <h3>No items match your filters</h3>
-            <p>Try clearing your city or price filters, or list an item of your own to share with neighbours.</p>
-            <button type="button" class="btn btn-mint" id="empty-reset-btn">Show All Listings</button>
+            <p>Try clearing your city or price filters to explore tools, cameras, electronics, and equipment.</p>
+            <button type="button" class="btn btn-mint btn-pill" id="empty-reset-btn">Show All Listings</button>
           </div>
         `;
         document.getElementById('empty-reset-btn').addEventListener('click', resetFilters);
@@ -132,20 +188,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     state.minPrice = '';
     state.maxPrice = '';
     state.condition = '';
+    state.pricingPeriod = '';
     state.startDate = '';
     state.endDate = '';
     state.sort = 'newest';
     cityInput.value = '';
     qInput.value = '';
+    if (navCity) navCity.value = '';
+    if (navQ) navQ.value = '';
     startInput.value = '';
     endInput.value = '';
     minInput.value = '';
     maxInput.value = '';
     condSelect.value = '';
+    if (periodSelect) periodSelect.value = '';
     sortSelect.value = 'newest';
-    document.querySelectorAll('.category-pill').forEach((b) => {
-      b.classList.toggle('active', b.dataset.cat === '');
-    });
+    syncNavCategoryActive();
     fetchProducts(true);
   }
 
@@ -153,21 +211,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.preventDefault();
     state.city = cityInput.value.trim();
     state.q = qInput.value.trim();
+    if (navCity) navCity.value = state.city;
+    if (navQ) navQ.value = state.q;
     state.startDate = startInput.value;
     state.endDate = endInput.value;
     if ((state.startDate && !state.endDate) || (!state.startDate && state.endDate)) {
       window.utils.showToast('Please select both check-in and checkout dates', 'error');
       return;
     }
+    if (state.startDate && state.endDate && state.endDate <= state.startDate) {
+      window.utils.showToast('Checkout date must be after check-in date', 'error');
+      return;
+    }
     fetchProducts(true);
+    const exploreEl = document.getElementById('explore');
+    if (exploreEl) exploreEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  [minInput, maxInput, condSelect, sortSelect].forEach((el) => {
+  [minInput, maxInput, condSelect, periodSelect, sortSelect].filter(Boolean).forEach((el) => {
     el.addEventListener('change', () => {
       state.minPrice = minInput.value;
       state.maxPrice = maxInput.value;
       state.condition = condSelect.value;
+      state.pricingPeriod = periodSelect ? periodSelect.value : '';
       state.sort = sortSelect.value;
+      if (state.minPrice && state.maxPrice && Number(state.minPrice) > Number(state.maxPrice)) {
+        window.utils.showToast('Min price cannot exceed max price', 'error');
+        return;
+      }
       fetchProducts(true);
     });
   });
@@ -178,6 +249,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     fetchProducts(false);
   });
 
-  await loadCategories();
-  await fetchProducts(true);
+  window.utils.initScrollReveal();
+  window.utils.initBackgroundParallax();
+  await Promise.all([loadFeaturedAndNearby(), fetchProducts(true)]);
 });

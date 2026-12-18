@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Product Details — BorrowBox</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/product-details.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
@@ -26,11 +29,11 @@
     </div>
   </main>
 
-  <!-- Contact Owner Modal -->
+  <!-- Contact / Message Owner Modal -->
   <div class="modal-backdrop" id="contact-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Contact Owner for Meetup</h3>
+        <h3>Message Owner</h3>
         <button type="button" class="icon-btn" id="close-contact-modal"><i data-lucide="x" style="width:18px;height:18px"></i></button>
       </div>
       <div id="contact-modal-body"></div>
@@ -39,11 +42,14 @@
 
   <div id="footer-root"></div>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>
   <script src="../js/navbar.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="../js/components/map.js"></script>
+  <script src="../js/components/calendar.js"></script>
+  <script src="../js/components/image-gallery.js"></script>
   <script src="../js/pages/product-details.js"></script>
 </body>
 </html>

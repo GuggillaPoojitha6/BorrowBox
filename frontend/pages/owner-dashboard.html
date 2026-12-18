@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Owner Dashboard — BorrowBox</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
@@ -17,7 +19,7 @@
         <div>
           <span class="badge badge-mint">Owner Workspace</span>
           <h1 class="page-title" style="margin-top:6px" id="owner-welcome">Welcome back</h1>
-          <p class="page-subtitle">Track your listed items, incoming rental requests, and completed handovers.</p>
+          <p class="page-subtitle">Track your listed items, incoming rental requests, active handovers, and manual exchange ledger.</p>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a href="list-item.html" class="btn btn-primary"><i data-lucide="plus" style="width:17px;height:17px"></i> List a New Item</a>
@@ -27,26 +29,38 @@
         </div>
       </div>
 
-      <div class="grid-3" id="owner-stats-grid" style="margin-bottom:28px">
+      <div class="grid-4" id="owner-stats-grid" style="margin-bottom:28px">
         <div class="spinner-wrap" style="grid-column:1/-1"><div class="spinner"></div><span>Loading dashboard...</span></div>
       </div>
 
-      <div class="card">
+      <div class="card" style="margin-bottom:28px">
         <div class="page-header" style="margin-bottom:16px">
           <div>
             <h2 style="margin:0;font-size:1.25rem">Recent Booking Activity</h2>
-            <p class="page-subtitle">Latest requests and updates on your listings</p>
+            <p class="page-subtitle">Latest requests, manual exchange confirmations, and returns on your listings</p>
           </div>
           <a href="booking-requests.html" class="btn btn-outline btn-sm">Manage All Requests</a>
         </div>
         <div id="owner-recent-activity"></div>
+      </div>
+
+      <div class="grid-2" id="owner-ledger-grid">
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-size:1.15rem">Manual Rental Exchange Ledger</h2>
+          <p class="page-subtitle" style="margin-bottom:14px">Person-to-person rental exchange records (no online gateway).</p>
+          <div id="owner-payments-list"><div class="spinner-wrap"><div class="spinner"></div></div></div>
+        </div>
+        <div class="card">
+          <h2 style="margin:0 0 6px;font-size:1.15rem">Security Deposit Ledger</h2>
+          <p class="page-subtitle" style="margin-bottom:14px">Track held deposits and pending manual settlements after return inspection.</p>
+          <div id="owner-deposits-list"><div class="spinner-wrap"><div class="spinner"></div></div></div>
+        </div>
       </div>
     </div>
   </main>
 
   <div id="footer-root"></div>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>

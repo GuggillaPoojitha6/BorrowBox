@@ -1,0 +1,103 @@
+/* ==========================================================================
+   Consolidated Responsive Breakpoints & Reduced-Motion Accessibility
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .nav-compact-search { display: none; }
+}
+
+@media (max-width: 1060px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .nav-links {
+    display: none;
+    opacity: 0;
+  }
+
+  .nav-links.mobile-open {
+    display: flex;
+    opacity: 1;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px 20px;
+    box-shadow: var(--shadow-lg);
+    animation: popoverReveal 0.18s var(--ease-out);
+    z-index: 200;
+  }
+
+  .mobile-menu-toggle { display: inline-flex; }
+}
+
+@media (max-width: 960px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+    padding: 10px 20px 36px;
+  }
+  .auth-hero { display: none; }
+  .auth-topbar { padding: 16px 20px; }
+  .hero-top-grid { grid-template-columns: 1fr; }
+  .role-grid { grid-template-columns: 1fr; }
+
+  .airbnb-search-bar {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .search-field {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 4px;
+  }
+
+  .details-layout { grid-template-columns: 1fr; }
+  .sticky-booking-card { position: static; }
+  .booking-card { grid-template-columns: 1fr; }
+  .booking-thumb { width: 100%; height: 180px; }
+  .booking-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+
+  .admin-sidebar {
+    transform: translateX(-100%);
+    width: 262px !important;
+  }
+  .admin-shell.mobile-open .admin-sidebar { transform: translateX(0); }
+  .admin-shell.mobile-open .admin-overlay { display: block; }
+  .admin-workspace,
+  .admin-shell.sidebar-collapsed .admin-workspace { margin-left: 0; }
+  .admin-topbar { padding: 0 16px; }
+  .admin-topbar-search { max-width: 200px; }
+  .admin-main { padding: 20px 16px; }
+  .admin-shell.sidebar-collapsed .admin-label-text { display: inline; }
+  .admin-shell.sidebar-collapsed .admin-nav-btn { justify-content: flex-start; padding: 11px 13px; }
+}
+
+@media (max-width: 820px) {
+  .messages-shell { grid-template-columns: 1fr; }
+  .conv-list { max-height: 240px; border-right: none; border-bottom: 1px solid var(--border); }
+  .chat-panel { height: 460px; }
+}
+
+@media (max-width: 640px) {
+  .container { padding: 0 16px; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .avatar-btn-label, .theme-switch-label { display: none; }
+  .admin-topbar-search { display: none; }
+  .bg-floating-product { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+}

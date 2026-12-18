@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  await window.navbar.render('home');
+  await window.navbar.render('reviews');
 
   const params = new URLSearchParams(window.location.search);
   const currentUser = window.auth.getUser();

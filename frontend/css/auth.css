@@ -1,0 +1,220 @@
+/* ==========================================================================
+   Auth Pages (Login, Register, Forgot Password, Admin Login)
+   Matches BorrowBox Visual Reference + Layered Organic Background & Themes
+   ========================================================================== */
+
+.auth-page-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--auth-bg);
+  background-size: 180% 180%;
+  animation: gradientShift 16s ease infinite;
+  position: relative;
+  overflow-x: hidden;
+}
+
+.auth-grid-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--border) 1.2px, transparent 1.2px);
+  background-size: 28px 28px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Natural Left-Side Product Showcase (No Lucide Icons, No SVG People) */
+.auth-showcase-stage {
+  position: relative;
+  margin-top: 28px;
+  max-width: 500px;
+  height: 270px;
+}
+
+.showcase-float-item {
+  position: absolute;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.showcase-float-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Topbar (Logo Upper-Left, Signup Link + Theme Toggle Upper-Right) */
+.auth-topbar {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.auth-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.auth-topbar-right a.auth-signup-link {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+/* Split Layout */
+.auth-split {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 8px 32px 42px;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 44px;
+  align-items: center;
+}
+
+.auth-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.auth-hero-content {
+  max-width: 520px;
+  animation: pageFadeIn 0.55s var(--ease-out);
+}
+
+.auth-hero-title {
+  font-size: clamp(2.1rem, 3.6vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--text-navy);
+  margin: 0;
+}
+
+.auth-hero-title .accent-line {
+  display: block;
+  color: var(--accent);
+  font-size: clamp(1.75rem, 3vw, 2.3rem);
+  margin-top: 6px;
+}
+
+.auth-desc {
+  margin: 14px 0 0;
+  color: var(--text-secondary);
+  font-size: 1.03rem;
+  max-width: 450px;
+  line-height: 1.6;
+}
+
+/* Large Visual Illustration Container (No Lucide icon grids) */
+.auth-illustration-wrap {
+  position: relative;
+  margin-top: 22px;
+  max-width: 510px;
+  animation: imageReveal 0.65s var(--ease-out);
+}
+
+.auth-illustration-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 16px 32px rgba(15, 35, 50, 0.08));
+}
+
+/* Right Login / Register Card */
+.auth-form-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 448px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+  padding: 36px 34px 32px;
+  animation: modalPop 0.36s var(--ease-out);
+}
+
+.auth-card h2 {
+  margin: 0 0 6px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-navy);
+}
+
+.auth-card .subtitle {
+  color: var(--text-secondary);
+  margin: 0 0 24px;
+  font-size: 0.94rem;
+}
+
+.auth-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  font-size: 0.88rem;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--text-dark);
+  font-size: 0.89rem;
+}
+
+.checkbox-label input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
+}
+
+/* Centered Auth / Admin Login / Forgot Password Card */
+.centered-stage {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 450px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  padding: 36px 32px;
+  animation: modalPop 0.35s var(--ease-out);
+}

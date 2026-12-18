@@ -1,36 +1,79 @@
 document.addEventListener('DOMContentLoaded', async () => {
   if (!window.auth.requireAuth()) return;
-  await window.navbar.render('list-item');
+  localStorage.setItem('bb_active_role', 'OWNER');
+  await window.navbar.render('add-listing');
 
   const params = new URLSearchParams(window.location.search);
   const editId = params.get('id');
 
   const ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-  const MAX_FILES = 5;
+  const MAX_FILES = 6;
   const MAX_BYTES = 5 * 1024 * 1024;
 
   let existingImages = [];
   let selectedFiles = [];
+  let previewObjectUrls = [];
+  let selectedCoords = null;
 
   const categorySelect = document.getElementById('categoryId');
   const cityInput = document.getElementById('city');
   const areaInput = document.getElementById('area');
+  const pricingPeriodSelect = document.getElementById('pricingPeriod');
+  const dailyRentLabel = document.getElementById('daily-rent-label');
+  const dailyRentInput = document.getElementById('dailyRent');
+  const weeklyRentInput = document.getElementById('weeklyRent');
+  const coordsHint = document.getElementById('item-coords-hint');
+
   const loc = window.auth.getLocation();
   if (!editId) {
-    if (loc.city) cityInput.value = loc.city;
+    cityInput.value = loc.city || 'Hyderabad';
     if (loc.area) areaInput.value = loc.area;
+    if (loc.latitude !== null && loc.longitude !== null) {
+      selectedCoords = { latitude: loc.latitude, longitude: loc.longitude };
+    }
   }
 
-  // Load categories
+  function updateCoordsHint() {
+    if (!coordsHint) return;
+    if (selectedCoords) {
+      coordsHint.textContent = `Pinned: ${selectedCoords.latitude.toFixed(4)}, ${selectedCoords.longitude.toFixed(4)} (approximate area shown publicly until booking approval).`;
+    }
+  }
+
+  function initItemMap(lat, lng) {
+    if (!window.borrowBoxMap) return;
+    window.borrowBoxMap.init('item-location-map', {
+      latitude: lat,
+      longitude: lng,
+      popupText: 'Item pickup area',
+      onChange: (coords) => {
+        selectedCoords = coords;
+        updateCoordsHint();
+      }
+    });
+  }
+
+  pricingPeriodSelect.addEventListener('change', () => {
+    const isWeek = pricingPeriodSelect.value === 'WEEK';
+    dailyRentLabel.textContent = isWeek
+      ? '8. Reference Daily Rate / Weekly Rate (₹) *'
+      : '8. Daily Rental Price (₹) *';
+    if (isWeek && !weeklyRentInput.value && dailyRentInput.value) {
+      weeklyRentInput.value = (Number(dailyRentInput.value) * 6).toFixed(2);
+    }
+  });
+
+  // Load categories sorted by marketplace priority (no hardcoded IDs)
   try {
-    const categories = await window.api.get('/categories');
+    const rawCats = await window.api.get('/categories');
+    const categories = window.utils.sortCategoriesByPriority(rawCats || []);
     categories.forEach((c) => {
       const opt = document.createElement('option');
       opt.value = c.categoryId;
       opt.textContent = c.categoryName;
       categorySelect.appendChild(opt);
     });
-  } catch (err) {
+  } catch {
     window.utils.showToast('Failed to load categories', 'error');
   }
 
@@ -43,11 +86,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('title').value = p.title;
       categorySelect.value = p.category.categoryId;
       document.getElementById('description').value = p.description;
-      document.getElementById('dailyRent').value = p.dailyRent;
+      document.getElementById('highlights').value = (p.highlightsList || []).join(', ');
+      pricingPeriodSelect.value = p.pricingPeriod || 'DAY';
+      dailyRentInput.value = p.dailyRent;
+      if (p.weeklyRent) weeklyRentInput.value = p.weeklyRent;
       document.getElementById('securityDeposit').value = p.securityDeposit || 0;
       document.getElementById('condition').value = p.condition;
       cityInput.value = p.city;
       areaInput.value = p.area;
+      document.getElementById('pickupAddress').value = p.pickupAddress || '';
+      if (p.latitude != null && p.longitude != null) {
+        selectedCoords = { latitude: Number(p.latitude), longitude: Number(p.longitude) };
+        updateCoordsHint();
+      }
       if (p.availabilities && p.availabilities.length) {
         const open = p.availabilities.find((a) => a.available) || p.availabilities[0];
         document.getElementById('availableFrom').value = open.startDate;
@@ -60,6 +111,39 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  initItemMap(
+    selectedCoords ? selectedCoords.latitude : undefined,
+    selectedCoords ? selectedCoords.longitude : undefined
+  );
+  updateCoordsHint();
+
+  const geoBtn = document.getElementById('item-geo-btn');
+  if (geoBtn) {
+    geoBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        window.utils.showToast('Geolocation unavailable. Drag the map pin manually.', 'error');
+        return;
+      }
+      geoBtn.disabled = true;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          selectedCoords = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+          if (window.borrowBoxMap) {
+            window.borrowBoxMap.setLocation(selectedCoords.latitude, selectedCoords.longitude, 15);
+          }
+          updateCoordsHint();
+          window.utils.showToast('Map pin moved to your current location');
+          geoBtn.disabled = false;
+        },
+        () => {
+          window.utils.showToast('Location permission denied. Drag the pin manually.', 'error');
+          geoBtn.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+  }
+
   const dropzone = document.getElementById('upload-dropzone');
   const fileInput = document.getElementById('image-input');
   dropzone.addEventListener('click', () => fileInput.click());
@@ -68,7 +152,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const incoming = Array.from(e.target.files || []);
     for (const file of incoming) {
       if (existingImages.length + selectedFiles.length >= MAX_FILES) {
-        window.utils.showToast('Maximum 5 images allowed per product', 'error');
+        window.utils.showToast(`Maximum ${MAX_FILES} images allowed per product`, 'error');
         break;
       }
       if (!ALLOWED_TYPES.includes(file.type.toLowerCase())) {
@@ -86,6 +170,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   function renderPreviews() {
+    previewObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+    previewObjectUrls = [];
+
     const existingGrid = document.getElementById('existing-images-grid');
     existingGrid.innerHTML = existingImages.map((img) => `
       <div class="preview-item">
@@ -97,14 +184,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     `).join('');
 
     const newGrid = document.getElementById('new-images-grid');
-    newGrid.innerHTML = selectedFiles.map((file, idx) => `
-      <div class="preview-item">
-        <img src="${URL.createObjectURL(file)}" alt="Preview">
-        <button type="button" class="preview-remove" title="Remove photo" onclick="window.removeNewProductImg(${idx})">
-          <i data-lucide="x" style="width:14px;height:14px"></i>
-        </button>
-      </div>
-    `).join('');
+    newGrid.innerHTML = selectedFiles.map((file, idx) => {
+      const objUrl = URL.createObjectURL(file);
+      previewObjectUrls.push(objUrl);
+      return `
+        <div class="preview-item">
+          <img src="${objUrl}" alt="Preview">
+          <button type="button" class="preview-remove" title="Remove photo" onclick="window.removeNewProductImg(${idx})">
+            <i data-lucide="x" style="width:14px;height:14px"></i>
+          </button>
+        </div>
+      `;
+    }).join('');
     window.utils.renderIcons();
   }
 
@@ -132,17 +223,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     const title = document.getElementById('title').value.trim();
     const catId = Number(categorySelect.value);
     const desc = document.getElementById('description').value.trim();
-    const dailyRent = Number(document.getElementById('dailyRent').value);
+    const highlights = document.getElementById('highlights').value.trim() || null;
+    const pricingPeriod = pricingPeriodSelect.value || 'DAY';
+    const dailyRent = Number(dailyRentInput.value);
+    const weeklyVal = weeklyRentInput.value;
+    const weeklyRent = weeklyVal ? Number(weeklyVal) : null;
     const depositVal = document.getElementById('securityDeposit').value;
     const securityDeposit = depositVal ? Number(depositVal) : 0;
     const condition = document.getElementById('condition').value;
     const city = cityInput.value.trim();
     const area = areaInput.value.trim();
+    const pickupAddress = document.getElementById('pickupAddress').value.trim() || null;
     const availableFrom = document.getElementById('availableFrom').value || null;
     const availableUntil = document.getElementById('availableUntil').value || null;
 
-    if (!title || !catId || !desc || !dailyRent || !city || !area) {
-      alertEl.textContent = 'Please complete all required fields marked with *.';
+    if (!title || title.length < 3 || !catId || !desc || desc.length < 10 || !dailyRent || dailyRent < 1 || !city || !area) {
+      alertEl.textContent = 'Please complete all required fields (title min 3 chars, description min 10 chars, valid price, city & area).';
       alertEl.style.display = 'block';
       return;
     }
@@ -163,11 +259,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         title,
         categoryId: catId,
         description: desc,
+        highlights,
+        pricingPeriod,
         dailyRent,
+        weeklyRent,
         securityDeposit,
         condition,
         city,
         area,
+        pickupAddress,
+        latitude: selectedCoords ? selectedCoords.latitude : null,
+        longitude: selectedCoords ? selectedCoords.longitude : null,
         status,
         availableFrom,
         availableUntil

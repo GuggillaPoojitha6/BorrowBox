@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Booking Requests — BorrowBox</title>
+  <title>Booking Requests & Handover — BorrowBox</title>
   <link rel="stylesheet" href="../css/styles.css">
-  <link rel="stylesheet" href="../css/pages.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+  <script src="../js/config.js"></script>
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
@@ -15,19 +17,32 @@
     <div class="container">
       <div class="page-header">
         <div>
-          <span class="badge badge-mint">Owner Requests</span>
-          <h1 class="page-title" style="margin-top:6px">Incoming Booking Requests</h1>
-          <p class="page-subtitle">Approve or reject rental requests. Approved bookings automatically block overlapping dates.</p>
+          <span class="badge badge-mint">Owner Operations</span>
+          <h1 class="page-title" style="margin-top:6px" id="owner-req-title">Booking Requests & Rentals</h1>
+          <p class="page-subtitle" id="owner-req-subtitle">Approve requests, acknowledge manual money exchanges, verify pickup & return condition, and track rentals.</p>
         </div>
         <a href="owner-dashboard.html" class="btn btn-outline btn-sm">Owner Dashboard</a>
+      </div>
+
+      <div class="alert alert-mint" style="display:flex;align-items:center;gap:10px">
+        <i data-lucide="shield-check" style="width:18px;height:18px;color:var(--accent);flex-shrink:0"></i>
+        <span style="font-size:0.86rem">
+          <strong>Handover Sequence:</strong> Approve request → Borrower reports manual exchange → You acknowledge receipt (becomes <strong>CONFIRMED</strong>) → Verify pickup (becomes <strong>ACTIVE</strong>) → Inspect return → Complete rental. Deposit settlement is recorded separately.
+        </span>
       </div>
 
       <div class="tabs" id="req-tabs">
         <button type="button" class="tab-btn active" data-status="">All</button>
         <button type="button" class="tab-btn" data-status="PENDING">Pending</button>
-        <button type="button" class="tab-btn" data-status="ACCEPTED">Accepted</button>
+        <button type="button" class="tab-btn" data-status="APPROVED">Approved</button>
+        <button type="button" class="tab-btn" data-status="CONFIRMED">Confirmed</button>
+        <button type="button" class="tab-btn" data-status="ACTIVE">Active</button>
+        <button type="button" class="tab-btn" data-status="RETURN_REQUESTED">Return Requested</button>
+        <button type="button" class="tab-btn" data-status="RETURNED">Returned</button>
         <button type="button" class="tab-btn" data-status="COMPLETED">Completed</button>
         <button type="button" class="tab-btn" data-status="REJECTED">Rejected</button>
+        <button type="button" class="tab-btn" data-status="CANCELLED">Cancelled</button>
+        <button type="button" class="tab-btn" data-status="DISPUTED">Disputed</button>
       </div>
 
       <div id="requests-list"></div>
@@ -37,7 +52,7 @@
   <div class="modal-backdrop" id="req-detail-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Booking Request Details</h3>
+        <h3 id="req-modal-title">Booking Details</h3>
         <button type="button" class="icon-btn" id="close-req-modal"><i data-lucide="x" style="width:18px;height:18px"></i></button>
       </div>
       <div id="req-detail-body"></div>
@@ -46,7 +61,6 @@
 
   <div id="footer-root"></div>
 
-  <script src="../js/config.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/utils.js"></script>

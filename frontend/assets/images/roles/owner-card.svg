@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" fill="none" role="img" aria-label="Power tools and electronics ready to rent out as an owner">
+  <defs>
+    <linearGradient id="bgO" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#172B3A"/>
+      <stop offset="100%" stop-color="#223D52"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="260" rx="20" fill="url(#bgO)"/>
+  <circle cx="408" cy="56" r="58" fill="#1F4D5A"/>
+  <circle cx="78" cy="216" r="52" fill="#1C394E"/>
+  <!-- Cordless Drill & Toolbox Showcase -->
+  <rect x="112" y="88" width="144" height="56" rx="14" fill="#159D87"/>
+  <rect x="256" y="104" width="46" height="24" rx="5" fill="#E1F5EF"/>
+  <rect x="136" y="144" width="34" height="52" rx="8" fill="#FFFFFF"/>
+  <rect x="118" y="186" width="76" height="22" rx="8" fill="#0F806E"/>
+  <!-- Earnings Card Badge -->
+  <rect x="284" y="152" width="150" height="52" rx="14" fill="#FFFFFF"/>
+  <rect x="302" y="166" width="74" height="10" rx="5" fill="#159D87"/>
+  <rect x="302" y="183" width="108" height="9" rx="4.5" fill="#CBD8D4"/>
+  <!-- Calendar Availability Badge -->
+  <rect x="46" y="42" width="128" height="36" rx="18" fill="#E1F5EF"/>
+  <circle cx="68" cy="60" r="8" fill="#159D87"/>
+  <rect x="84" y="55" width="72" height="10" rx="5" fill="#172B3A"/>
+</svg>

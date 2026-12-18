@@ -1,4 +1,5 @@
-// Shared Horizontal Top Navigation Bar (Airbnb-inspired, strictly no sidebar) & Footer.
+// Airbnb-Inspired Two-Row Marketplace Header, Role-Separated Navigation,
+// Theme Toggle, Admin Topbar Shell, and Minimal Footer.
 window.navbar = (function () {
   function pageUrl(p) {
     return window.auth.pageUrl(p);
@@ -11,217 +12,345 @@ window.navbar = (function () {
     const isLoggedIn = window.auth.isLoggedIn();
     const activeRole = window.auth.getActiveRole();
     const isAdminPage = Boolean(options.adminMode);
+    const showCategoryBar = Boolean(options.showCategoryBar) && !(isLoggedIn && activeRole === 'OWNER') && !isAdminPage;
 
     if (navMount) {
       if (isAdminPage) {
-        navMount.innerHTML = buildAdminNavbar(activeKey, user);
+        navMount.innerHTML = buildAdminTopbar(user);
       } else {
-        navMount.innerHTML = buildUserNavbar(activeKey, user, isLoggedIn, activeRole);
+        navMount.innerHTML = buildUserNavbar(activeKey, user, isLoggedIn, activeRole, showCategoryBar, options);
       }
-      bindEvents(isLoggedIn, isAdminPage);
-      if (!isAdminPage) {
-        loadCategoriesPopover();
-      }
+      bindEvents(isLoggedIn, isAdminPage, options);
       if (isLoggedIn && !isAdminPage) {
         loadNotificationsPreview();
       }
+      if (showCategoryBar) {
+        loadNavbarCategories(options.selectedCategoryId || '', options.onCategorySelect);
+      }
+      window.bbTheme.set(window.bbTheme.get());
       window.utils.renderIcons();
     }
 
     if (footerMount && !footerMount.innerHTML.trim()) {
-      footerMount.innerHTML = `
-        <footer class="footer">
-          <div class="container footer-inner">
-            <div style="display:flex;align-items:center;gap:10px">
-              <span class="brand-mark" style="width:28px;height:28px;border-radius:8px"><i data-lucide="package" style="width:16px;height:16px"></i></span>
-              <strong style="color:var(--text-dark)">BorrowBox</strong>
-              <span>— Share • Rent • Earn in your city</span>
-            </div>
-            <div>Direct peer-to-peer meetups • Rental terms agreed & settled directly between members</div>
-          </div>
-        </footer>
-      `;
+      footerMount.innerHTML = buildFooter(isLoggedIn, isAdminPage);
+      const helpLink = footerMount.querySelector('#footer-help-btn');
+      if (helpLink) helpLink.addEventListener('click', openHelpModal);
       window.utils.renderIcons();
     }
   }
 
-  function buildUserNavbar(activeKey, user, isLoggedIn, activeRole) {
+  function buildUserNavbar(activeKey, user, isLoggedIn, activeRole, showCategoryBar) {
     const loc = window.auth.getLocation();
-    const locLabel = loc.city ? loc.city : 'Select City';
+    const locLabel = loc.city ? loc.city : 'Anywhere';
+    const isOwner = isLoggedIn && activeRole === 'OWNER';
+    const brandTarget = isOwner ? pageUrl('owner-dashboard.html') : pageUrl('home.html');
+
+    const borrowerLinks = `
+      <a href="${pageUrl('home.html')}" class="nav-link ${activeKey === 'home' || activeKey === 'explore' ? 'active' : ''}">
+        Explore
+      </a>
+      ${isLoggedIn ? `
+        <a href="${pageUrl('my-bookings.html')}" class="nav-link ${activeKey === 'my-bookings' || activeKey === 'bookings' ? 'active' : ''}">
+          My Bookings
+        </a>
+        <a href="${pageUrl('favourites.html')}" class="nav-link ${activeKey === 'favourites' ? 'active' : ''}">
+          Favourites
+        </a>
+      ` : ''}
+    `;
+
+    const ownerLinks = `
+      <a href="${pageUrl('owner-dashboard.html')}" class="nav-link ${activeKey === 'dashboard' ? 'active' : ''}">
+        Dashboard
+      </a>
+      <a href="${pageUrl('my-listings.html')}" class="nav-link ${activeKey === 'my-listings' ? 'active' : ''}">
+        My Listings
+      </a>
+      <a href="${pageUrl('list-item.html')}" class="nav-link ${activeKey === 'add-listing' || activeKey === 'list-item' ? 'active' : ''}">
+        Add Listing
+      </a>
+      <a href="${pageUrl('booking-requests.html')}" class="nav-link ${activeKey === 'booking-requests' || activeKey === 'bookings' ? 'active' : ''}">
+        Booking Requests
+      </a>
+      <a href="${pageUrl('booking-requests.html')}?view=rentals" class="nav-link ${activeKey === 'my-rentals' ? 'active' : ''}">
+        My Rentals
+      </a>
+    `;
 
     return `
-      <header class="navbar">
-        <div class="container navbar-inner">
-          <a href="${pageUrl('home.html')}" class="brand">
-            <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
-            <span>BorrowBox</span>
-          </a>
-
-          <nav class="nav-links" id="main-nav-links">
-            <a href="${pageUrl('home.html')}" class="nav-link ${activeKey === 'home' ? 'active' : ''}">
-              <i data-lucide="home" style="width:16px;height:16px"></i> Home
+      <header class="navbar" id="main-navbar">
+        <div class="container">
+          <!-- Row 1: Logo | Compact Search (Borrower/Guest) | Role Links + Utilities -->
+          <div class="navbar-row-1">
+            <a href="${brandTarget}" class="brand">
+              <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
+              <span>BorrowBox</span>
             </a>
 
-            <div class="dropdown-wrap">
-              <button type="button" class="nav-link ${activeKey === 'categories' ? 'active' : ''}" id="categories-dropdown-btn">
-                <i data-lucide="layout-grid" style="width:16px;height:16px"></i> Categories
-                <i data-lucide="chevron-down" style="width:14px;height:14px"></i>
-              </button>
-              <div class="popover-menu left" id="categories-popover" style="min-width:230px">
-                <div class="popover-header"><strong>Browse Categories</strong><span>Find items near ${window.utils.escapeHtml(locLabel)}</span></div>
-                <div id="categories-popover-list"><div style="padding:10px;color:var(--text-secondary);font-size:0.85rem">Loading...</div></div>
-              </div>
-            </div>
+            ${!isOwner ? `
+              <form class="nav-compact-search" id="nav-compact-search-form" role="search">
+                <input type="text" class="nav-compact-loc" id="nav-search-city" value="${window.utils.escapeHtml(loc.city || '')}" placeholder="City" aria-label="Search city">
+                <input type="text" class="nav-compact-q" id="nav-search-q" placeholder="Search drills, cameras, speakers..." aria-label="Search gear">
+                <button type="submit" class="nav-compact-btn" aria-label="Search">
+                  <i data-lucide="search" style="width:15px;height:15px"></i>
+                </button>
+              </form>
+            ` : ''}
 
-            <a href="${pageUrl('list-item.html')}" class="nav-link ${activeKey === 'list-item' ? 'active' : ''}">
-              <i data-lucide="plus-circle" style="width:16px;height:16px"></i> List an Item
-            </a>
+            <nav class="nav-links" id="main-nav-links" aria-label="${isOwner ? 'Owner Navigation' : 'Borrower Navigation'}">
+              ${isOwner ? ownerLinks : borrowerLinks}
+            </nav>
 
-            <a href="${pageUrl(activeRole === 'OWNER' ? 'booking-requests.html' : 'my-bookings.html')}" class="nav-link ${activeKey === 'bookings' ? 'active' : ''}">
-              <i data-lucide="calendar-check" style="width:16px;height:16px"></i> ${activeRole === 'OWNER' ? 'Booking Requests' : 'My Bookings'}
-            </a>
-          </nav>
+            <div class="nav-actions">
+              ${isLoggedIn ? `
+                <a href="${pageUrl('messages.html')}" class="icon-btn ${activeKey === 'messages' ? 'active' : ''}" title="Messages" aria-label="Messages">
+                  <i data-lucide="message-circle" style="width:17px;height:17px"></i>
+                </a>
 
-          <div class="nav-actions">
-            <a href="${pageUrl('location.html')}" class="btn btn-outline btn-sm" title="Change city">
-              <i data-lucide="map-pin" style="width:14px;height:14px;color:var(--accent)"></i>
-              <span class="role-pill-label">${window.utils.escapeHtml(locLabel)}</span>
-            </a>
+                <a href="${pageUrl('notifications.html')}" class="icon-btn ${activeKey === 'notifications' ? 'active' : ''}" title="Notifications" aria-label="Notifications">
+                  <i data-lucide="bell" style="width:17px;height:17px"></i>
+                  <span class="badge-count" id="nav-notif-badge" style="display:none">0</span>
+                </a>
+              ` : ''}
 
-            ${isLoggedIn ? `
-              <button type="button" class="role-pill" id="switch-role-btn" title="Switch between Borrower and Owner mode">
-                <i data-lucide="repeat" style="width:14px;height:14px"></i>
-                <span class="role-pill-label">${activeRole === 'OWNER' ? 'Owner Mode' : 'Borrower Mode'}</span>
+              <button type="button" class="theme-switch-pill" data-theme-toggle title="Switch Theme" aria-label="Switch Theme">
+                <i data-lucide="sun" style="width:16px;height:16px"></i><span class="theme-switch-label">Bright Mode</span>
               </button>
 
-              <div class="dropdown-wrap">
-                <button type="button" class="icon-btn" id="notif-bell-btn" title="Notifications">
-                  <i data-lucide="bell" style="width:18px;height:18px"></i>
-                  <span class="badge-count" id="notif-unread-badge" style="display:none">0</span>
-                </button>
-                <div class="popover-menu" id="notif-popover" style="width:320px">
-                  <div class="popover-header" style="display:flex;justify-content:space-between;align-items:center">
-                    <strong>Notifications</strong>
-                    <a href="${pageUrl('notifications.html')}" style="font-size:0.8rem;color:var(--accent);font-weight:600">View all</a>
-                  </div>
-                  <div id="notif-popover-list" style="max-height:280px;overflow-y:auto"></div>
-                </div>
-              </div>
-
-              <div class="dropdown-wrap">
-                <button type="button" class="avatar-btn" id="profile-menu-btn">
-                  ${window.utils.renderAvatar(user, 32)}
-                  <i data-lucide="chevron-down" style="width:15px;height:15px;color:var(--text-secondary)"></i>
-                </button>
-                <div class="popover-menu" id="profile-popover" style="width:260px">
-                  <div class="popover-header">
-                    <strong>${window.utils.escapeHtml(user ? user.fullName : 'Member')}</strong>
-                    <span>${window.utils.escapeHtml(user ? user.email : '')}</span>
-                  </div>
-                  <button type="button" class="popover-item accent" id="popover-switch-role">
-                    <i data-lucide="repeat" style="width:16px;height:16px"></i>
-                    Switch to ${activeRole === 'OWNER' ? 'Borrower' : 'Owner'} Mode
+              ${isLoggedIn ? `
+                <div class="dropdown-wrap">
+                  <button type="button" class="avatar-btn" id="profile-menu-btn" aria-haspopup="true" aria-expanded="false">
+                    ${window.utils.renderAvatar(user, 31)}
+                    <span class="avatar-btn-label">${window.utils.escapeHtml(user ? user.fullName.split(' ')[0] : 'Profile')}</span>
+                    <i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--text-secondary)"></i>
                   </button>
-                  <a href="${pageUrl('role-select.html')}" class="popover-item"><i data-lucide="compass" style="width:16px;height:16px"></i> Role Selection</a>
-                  <div class="popover-divider"></div>
-                  <a href="${pageUrl('owner-dashboard.html')}" class="popover-item"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i> Owner Dashboard</a>
-                  <a href="${pageUrl('my-listings.html')}" class="popover-item"><i data-lucide="boxes" style="width:16px;height:16px"></i> My Listings</a>
-                  <a href="${pageUrl('booking-requests.html')}" class="popover-item"><i data-lucide="inbox" style="width:16px;height:16px"></i> Booking Requests</a>
-                  <div class="popover-divider"></div>
-                  <a href="${pageUrl('my-bookings.html')}" class="popover-item"><i data-lucide="calendar" style="width:16px;height:16px"></i> My Bookings</a>
-                  <a href="${pageUrl('booking-history.html')}" class="popover-item"><i data-lucide="history" style="width:16px;height:16px"></i> Booking History</a>
-                  <a href="${pageUrl('favourites.html')}" class="popover-item"><i data-lucide="heart" style="width:16px;height:16px"></i> Favourites</a>
-                  <a href="${pageUrl('notifications.html')}" class="popover-item"><i data-lucide="bell" style="width:16px;height:16px"></i> Notifications</a>
-                  <a href="${pageUrl('disputes.html')}" class="popover-item"><i data-lucide="shield-alert" style="width:16px;height:16px"></i> Disputes</a>
-                  <a href="${pageUrl('profile.html')}" class="popover-item"><i data-lucide="user" style="width:16px;height:16px"></i> Profile & Location</a>
-                  ${window.auth.isAdmin() ? `<div class="popover-divider"></div><a href="${pageUrl('admin-dashboard.html')}" class="popover-item accent"><i data-lucide="shield" style="width:16px;height:16px"></i> Admin Dashboard</a>` : ''}
-                  <div class="popover-divider"></div>
-                  <button type="button" class="popover-item" id="logout-btn"><i data-lucide="log-out" style="width:16px;height:16px"></i> Sign Out</button>
+                  <div class="popover-menu" id="profile-popover">
+                    <div class="popover-header">
+                      <strong>${window.utils.escapeHtml(user ? user.fullName : 'Member')}</strong>
+                      <span>${isOwner ? 'Owner Mode' : 'Borrower Mode'} &bull; ${window.utils.escapeHtml(locLabel)}</span>
+                    </div>
+                    <a href="${pageUrl('profile.html')}" class="popover-item">
+                      <i data-lucide="user" style="width:16px;height:16px"></i> My Profile
+                    </a>
+                    <a href="${pageUrl('location.html')}" class="popover-item">
+                      <i data-lucide="map-pin" style="width:16px;height:16px"></i> Change City (${window.utils.escapeHtml(locLabel)})
+                    </a>
+                    <button type="button" class="popover-item accent" id="popover-switch-role">
+                      <i data-lucide="repeat" style="width:16px;height:16px"></i>
+                      ${isOwner ? 'Switch to Borrower' : 'Switch to Owner'}
+                    </button>
+                    ${!isOwner ? `
+                      <a href="${pageUrl('booking-history.html')}" class="popover-item">
+                        <i data-lucide="history" style="width:16px;height:16px"></i> Booking History
+                      </a>
+                    ` : ''}
+                    <a href="${pageUrl('reviews.html')}" class="popover-item">
+                      <i data-lucide="star" style="width:16px;height:16px"></i> Reviews
+                    </a>
+                    <button type="button" class="popover-item" id="popover-help-btn">
+                      <i data-lucide="life-buoy" style="width:16px;height:16px"></i> Help &amp; Support
+                    </button>
+                    <div class="popover-divider"></div>
+                    <button type="button" class="popover-item danger" id="logout-btn">
+                      <i data-lucide="log-out" style="width:16px;height:16px"></i> Logout
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ` : `
-              <a href="${pageUrl('login.html')}" class="btn btn-outline btn-sm">Sign In</a>
-              <a href="${pageUrl('register.html')}" class="btn btn-primary btn-sm">Sign Up</a>
-            `}
+              ` : `
+                <a href="${pageUrl('login.html')}" class="btn btn-outline btn-sm btn-pill">Sign In</a>
+                <a href="${pageUrl('register.html')}" class="btn btn-primary btn-sm btn-pill">Sign Up</a>
+              `}
 
-            <button type="button" class="icon-btn mobile-menu-toggle" id="mobile-menu-btn" aria-label="Menu">
-              <i data-lucide="menu" style="width:18px;height:18px"></i>
-            </button>
-          </div>
-        </div>
-      </header>
-    `;
-  }
-
-  function buildAdminNavbar(activeKey, user) {
-    return `
-      <header class="navbar">
-        <div class="container navbar-inner">
-          <a href="${pageUrl('admin-dashboard.html')}" class="brand">
-            <span class="brand-mark"><i data-lucide="shield-check" style="width:20px;height:20px"></i></span>
-            <span>BorrowBox <span style="font-weight:500;color:var(--text-secondary);font-size:0.95rem">Admin</span></span>
-          </a>
-
-          <nav class="nav-links" id="main-nav-links">
-            <button type="button" class="nav-link ${activeKey === 'overview' ? 'active' : ''}" data-admin-tab="overview">Overview</button>
-            <button type="button" class="nav-link ${activeKey === 'users' ? 'active' : ''}" data-admin-tab="users">Users</button>
-            <button type="button" class="nav-link ${activeKey === 'products' ? 'active' : ''}" data-admin-tab="products">Products & Categories</button>
-            <button type="button" class="nav-link ${activeKey === 'bookings' ? 'active' : ''}" data-admin-tab="bookings">Bookings</button>
-            <button type="button" class="nav-link ${activeKey === 'disputes' ? 'active' : ''}" data-admin-tab="disputes">Disputes</button>
-            <button type="button" class="nav-link ${activeKey === 'reports' ? 'active' : ''}" data-admin-tab="reports">Reports</button>
-          </nav>
-
-          <div class="nav-actions">
-            <a href="${pageUrl('home.html')}" class="btn btn-outline btn-sm">Marketplace</a>
-            <div class="dropdown-wrap">
-              <button type="button" class="avatar-btn" id="profile-menu-btn">
-                ${window.utils.renderAvatar(user, 32)}
-                <span style="font-size:0.85rem;font-weight:600">${window.utils.escapeHtml(user ? user.fullName : 'Admin')}</span>
+              <button type="button" class="icon-btn mobile-menu-toggle" id="mobile-menu-btn" aria-label="Toggle Menu">
+                <i data-lucide="menu" style="width:18px;height:18px"></i>
               </button>
-              <div class="popover-menu" id="profile-popover">
-                <div class="popover-header">
-                  <strong>${window.utils.escapeHtml(user ? user.fullName : 'Admin')}</strong>
-                  <span>Administrator</span>
-                </div>
-                <button type="button" class="popover-item" id="admin-logout-btn"><i data-lucide="log-out" style="width:16px;height:16px"></i> Sign Out</button>
-              </div>
             </div>
-            <button type="button" class="icon-btn mobile-menu-toggle" id="mobile-menu-btn"><i data-lucide="menu" style="width:18px;height:18px"></i></button>
+          </div>
+        </div>
+
+        ${showCategoryBar ? `
+          <!-- Row 2: Cohesive Horizontal Category Thumbnails -->
+          <div class="navbar-row-2">
+            <div class="container">
+              <div class="nav-category-strip" id="nav-category-strip" aria-label="Product categories"></div>
+            </div>
+          </div>
+        ` : ''}
+      </header>
+    `;
+  }
+
+  function buildAdminTopbar(user) {
+    return `
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <button type="button" class="icon-btn" id="admin-sidebar-toggle" aria-label="Toggle sidebar">
+            <i data-lucide="panel-left" style="width:18px;height:18px"></i>
+          </button>
+          <div>
+            <div style="font-size:0.72rem;font-weight:700;color:var(--accent-dark);text-transform:uppercase;letter-spacing:0.05em">Admin Console</div>
+            <div style="font-size:1.04rem;font-weight:800;color:var(--text-navy)" id="admin-topbar-title">Dashboard</div>
+          </div>
+        </div>
+
+        <div class="admin-topbar-search">
+          <i data-lucide="search" style="width:15px;height:15px;color:var(--text-secondary);flex-shrink:0"></i>
+          <input type="text" id="admin-topbar-search-input" placeholder="Search users, listings, bookings...">
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px">
+          <button type="button" class="theme-switch-pill" data-theme-toggle title="Switch Theme" aria-label="Switch Theme">
+            <i data-lucide="sun" style="width:16px;height:16px"></i><span class="theme-switch-label">Bright Mode</span>
+          </button>
+
+          <div class="dropdown-wrap">
+            <button type="button" class="avatar-btn" id="profile-menu-btn" aria-haspopup="true" aria-expanded="false">
+              ${window.utils.renderAvatar(user, 31)}
+              <span class="avatar-btn-label">${window.utils.escapeHtml(user ? user.fullName : 'Admin')}</span>
+              <i data-lucide="chevron-down" style="width:14px;height:14px;color:var(--text-secondary)"></i>
+            </button>
+            <div class="popover-menu" id="profile-popover">
+              <div class="popover-header">
+                <strong>${window.utils.escapeHtml(user ? user.fullName : 'Administrator')}</strong>
+                <span>${window.utils.escapeHtml(user ? user.email : '')}</span>
+              </div>
+              <button type="button" class="popover-item" id="admin-top-settings-btn">
+                <i data-lucide="settings" style="width:16px;height:16px"></i> Settings &amp; Audit
+              </button>
+              <div class="popover-divider"></div>
+              <button type="button" class="popover-item danger" id="admin-top-logout-btn">
+                <i data-lucide="log-out" style="width:16px;height:16px"></i> Logout
+              </button>
+            </div>
           </div>
         </div>
       </header>
     `;
   }
 
-  function bindEvents(isLoggedIn, isAdminPage) {
+  function buildFooter(isLoggedIn, isAdminPage) {
+    if (isAdminPage) {
+      return `
+        <footer class="footer" style="padding:18px 28px">
+          <div class="footer-inner">
+            <div><strong style="color:var(--text-navy)">BorrowBox Admin</strong> &mdash; Platform Oversight</div>
+            <div>Manual Peer-to-Peer Ledger</div>
+          </div>
+        </footer>
+      `;
+    }
+    return `
+      <footer class="footer">
+        <div class="container footer-inner">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="brand-mark" style="width:26px;height:26px;border-radius:7px"><i data-lucide="package" style="width:14px;height:14px"></i></span>
+            <strong style="color:var(--text-navy)">BorrowBox</strong>
+            <span>&mdash; Share. Rent. Save.</span>
+          </div>
+          <div class="footer-links">
+            <a href="${pageUrl('location.html')}">Select City</a>
+            ${isLoggedIn ? `<a href="${pageUrl('disputes.html')}">Resolution Center</a>` : `<a href="${pageUrl('login.html')}">Sign In</a>`}
+            <button type="button" id="footer-help-btn" style="border:none;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:0">Help &amp; Support</button>
+          </div>
+          <div style="font-size:0.8rem">Direct peer-to-peer meetups &bull; Manual exchange only</div>
+        </div>
+      </footer>
+    `;
+  }
+
+  function openHelpModal() {
+    let modal = document.getElementById('bb-help-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'bb-help-modal';
+      modal.className = 'modal-backdrop';
+      modal.innerHTML = `
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3>BorrowBox Help &amp; Support</h3>
+            <button type="button" class="icon-btn" id="bb-help-close" aria-label="Close"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+          </div>
+          <div class="alert alert-mint" style="margin-bottom:16px">
+            <strong>Manual Exchange Only:</strong> BorrowBox never uses online payment gateways. After booking approval, both parties settle in person and confirm the manual exchange before pickup.
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:0.9rem">
+            <div class="card-muted" style="padding:14px">
+              <strong>Verified Handover &amp; Pickup Code</strong>
+              <p style="margin:4px 0 0;color:var(--text-secondary)">Pickup unlocks only after both borrower and owner confirm the manual exchange in BorrowBox.</p>
+            </div>
+            <div class="card-muted" style="padding:14px">
+              <strong>Dispute Resolution</strong>
+              <p style="margin:4px 0 0;color:var(--text-secondary)">Report condition mismatches or meetup issues with photo evidence from your booking or Resolution Center.</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px">
+            ${window.auth.isLoggedIn() ? `<a href="${pageUrl('disputes.html')}" class="btn btn-primary btn-sm">Resolution Center</a>` : ''}
+            <button type="button" class="btn btn-outline btn-sm" id="bb-help-done">Close</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.querySelector('#bb-help-close').addEventListener('click', () => modal.classList.remove('open'));
+      modal.querySelector('#bb-help-done').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+    }
+    modal.classList.add('open');
+    window.utils.renderIcons();
+  }
+
+  async function loadNavbarCategories(selectedCategoryId, onSelectCallback) {
+    const strip = document.getElementById('nav-category-strip');
+    if (!strip) return;
+    try {
+      const raw = await window.api.get('/categories');
+      const categories = window.utils.sortCategoriesByPriority(raw || []);
+      const allImg = window.utils.getCategoryImage(null);
+      const allBtn = `
+        <button type="button" class="category-thumb-pill ${!selectedCategoryId ? 'active' : ''}" data-cat="">
+          <img src="${window.utils.escapeHtml(allImg)}" alt="All Items">
+          <span>All Items</span>
+        </button>
+      `;
+      const catBtns = categories.map((c) => `
+        <button type="button" class="category-thumb-pill ${String(selectedCategoryId) === String(c.categoryId) ? 'active' : ''}" data-cat="${c.categoryId}">
+          <img src="${window.utils.escapeHtml(window.utils.getCategoryImage(c))}" alt="${window.utils.escapeHtml(c.categoryName)}">
+          <span>${window.utils.escapeHtml(c.categoryName)}</span>
+        </button>
+      `).join('');
+      strip.innerHTML = allBtn + catBtns;
+
+      strip.querySelectorAll('.category-thumb-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          strip.querySelectorAll('.category-thumb-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (typeof onSelectCallback === 'function') {
+            onSelectCallback(btn.dataset.cat);
+          } else {
+            const target = pageUrl('home.html') + (btn.dataset.cat ? '?categoryId=' + encodeURIComponent(btn.dataset.cat) : '');
+            window.location.href = target;
+          }
+        });
+      });
+    } catch {
+      strip.innerHTML = '';
+    }
+  }
+
+  function bindEvents(isLoggedIn, isAdminPage, options) {
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        window.bbTheme.toggle();
+      });
+    });
+
     const closeAllPopovers = () => {
       document.querySelectorAll('.popover-menu.open').forEach((el) => el.classList.remove('open'));
+      const profBtn = document.getElementById('profile-menu-btn');
+      if (profBtn) profBtn.setAttribute('aria-expanded', 'false');
     };
-
-    const catBtn = document.getElementById('categories-dropdown-btn');
-    const catPop = document.getElementById('categories-popover');
-    if (catBtn && catPop) {
-      catBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = catPop.classList.contains('open');
-        closeAllPopovers();
-        if (!isOpen) catPop.classList.add('open');
-      });
-    }
-
-    const bellBtn = document.getElementById('notif-bell-btn');
-    const notifPop = document.getElementById('notif-popover');
-    if (bellBtn && notifPop) {
-      bellBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = notifPop.classList.contains('open');
-        closeAllPopovers();
-        if (!isOpen) {
-          notifPop.classList.add('open');
-          loadNotificationsPreview();
-        }
-      });
-    }
 
     const profBtn = document.getElementById('profile-menu-btn');
     const profPop = document.getElementById('profile-popover');
@@ -230,7 +359,10 @@ window.navbar = (function () {
         e.stopPropagation();
         const isOpen = profPop.classList.contains('open');
         closeAllPopovers();
-        if (!isOpen) profPop.classList.add('open');
+        if (!isOpen) {
+          profPop.classList.add('open');
+          profBtn.setAttribute('aria-expanded', 'true');
+        }
       });
     }
 
@@ -239,82 +371,81 @@ window.navbar = (function () {
     const mobileBtn = document.getElementById('mobile-menu-btn');
     const navLinks = document.getElementById('main-nav-links');
     if (mobileBtn && navLinks) {
-      mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+      mobileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        navLinks.classList.toggle('mobile-open');
+      });
     }
 
-    const switchHandler = () => {
-      const next = window.auth.getActiveRole() === 'OWNER' ? 'BORROWER' : 'OWNER';
-      window.auth.setActiveRole(next, true);
-    };
-    const roleBtn = document.getElementById('switch-role-btn');
+    const compactForm = document.getElementById('nav-compact-search-form');
+    if (compactForm) {
+      compactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const city = document.getElementById('nav-search-city').value.trim();
+        const q = document.getElementById('nav-search-q').value.trim();
+        if (typeof options.onCompactSearch === 'function') {
+          options.onCompactSearch({ city, q });
+          return;
+        }
+        const qs = new URLSearchParams();
+        if (city) qs.set('city', city);
+        if (q) qs.set('q', q);
+        window.location.href = pageUrl('home.html') + (qs.toString() ? '?' + qs.toString() : '') + '#explore';
+      });
+    }
+
     const popRoleBtn = document.getElementById('popover-switch-role');
-    if (roleBtn) roleBtn.addEventListener('click', switchHandler);
-    if (popRoleBtn) popRoleBtn.addEventListener('click', switchHandler);
+    if (popRoleBtn) {
+      popRoleBtn.addEventListener('click', () => {
+        const next = window.auth.getActiveRole() === 'OWNER' ? 'BORROWER' : 'OWNER';
+        window.auth.setActiveRole(next, true);
+      });
+    }
+
+    const helpBtn = document.getElementById('popover-help-btn');
+    if (helpBtn) {
+      helpBtn.addEventListener('click', () => {
+        closeAllPopovers();
+        openHelpModal();
+      });
+    }
 
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) logoutBtn.addEventListener('click', () => window.auth.logout(false));
 
-    const adminLogoutBtn = document.getElementById('admin-logout-btn');
-    if (adminLogoutBtn) adminLogoutBtn.addEventListener('click', () => window.auth.logout(true));
-
-    if (isAdminPage) {
-      document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (typeof window.switchAdminTab === 'function') {
-            window.switchAdminTab(btn.getAttribute('data-admin-tab'));
-            document.querySelectorAll('[data-admin-tab]').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-          }
-        });
+    const adminTopSettings = document.getElementById('admin-top-settings-btn');
+    if (adminTopSettings) {
+      adminTopSettings.addEventListener('click', () => {
+        closeAllPopovers();
+        if (typeof window.switchAdminTab === 'function') window.switchAdminTab('settings');
       });
     }
-  }
+    const adminTopLogout = document.getElementById('admin-top-logout-btn');
+    if (adminTopLogout) adminTopLogout.addEventListener('click', () => window.auth.logout(true));
 
-  async function loadCategoriesPopover() {
-    const listEl = document.getElementById('categories-popover-list');
-    if (!listEl) return;
-    try {
-      const categories = await window.api.get('/categories');
-      listEl.innerHTML = categories.map((c) => `
-        <a href="${pageUrl('home.html')}?categoryId=${c.categoryId}" class="popover-item">
-          <i data-lucide="${window.utils.escapeHtml(c.icon || 'box')}" style="width:16px;height:16px;color:var(--accent)"></i>
-          <span>${window.utils.escapeHtml(c.categoryName)}</span>
-        </a>
-      `).join('');
-      window.utils.renderIcons();
-    } catch {
-      listEl.innerHTML = '<div style="padding:10px;color:var(--text-secondary);font-size:0.85rem">Categories unavailable</div>';
+    if (!isAdminPage) {
+      const navbarEl = document.getElementById('main-navbar');
+      if (navbarEl) {
+        window.addEventListener('scroll', () => {
+          navbarEl.classList.toggle('scrolled', window.scrollY > 10);
+        }, { passive: true });
+      }
     }
   }
 
   async function loadNotificationsPreview() {
-    const badge = document.getElementById('notif-unread-badge');
-    const listEl = document.getElementById('notif-popover-list');
+    const badge = document.getElementById('nav-notif-badge');
     try {
       const countRes = await window.api.get('/notifications/unread-count');
-      const count = countRes ? countRes.unreadCount : 0;
+      const count = countRes ? Number(countRes.unreadCount || 0) : 0;
       if (badge) {
         badge.textContent = count > 99 ? '99+' : String(count);
         badge.style.display = count > 0 ? 'inline-flex' : 'none';
-      }
-      if (listEl) {
-        const res = await window.api.get('/notifications?page=0&size=5');
-        const items = (res && res.items) || [];
-        if (!items.length) {
-          listEl.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-secondary);font-size:0.85rem">No notifications yet</div>';
-        } else {
-          listEl.innerHTML = items.map((n) => `
-            <a href="${pageUrl('notifications.html')}" class="popover-item" style="flex-direction:column;align-items:flex-start;gap:3px;${n.read ? '' : 'background:var(--bg-secondary)'}">
-              <strong style="font-size:0.85rem">${window.utils.escapeHtml(n.title)}</strong>
-              <span style="font-size:0.78rem;color:var(--text-secondary)">${window.utils.escapeHtml(n.message)}</span>
-            </a>
-          `).join('');
-        }
       }
     } catch {
       // Non-blocking
     }
   }
 
-  return { render, loadNotificationsPreview };
+  return { render, loadNotificationsPreview, openHelpModal };
 })();
