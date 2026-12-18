@@ -1,4 +1,14 @@
+
 package com.borrowbox.config;
+
+import java.util.List;
+import java.util.Set;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.borrowbox.entity.Category;
 import com.borrowbox.entity.Role;
@@ -8,14 +18,6 @@ import com.borrowbox.enums.RoleName;
 import com.borrowbox.repository.CategoryRepository;
 import com.borrowbox.repository.RoleRepository;
 import com.borrowbox.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Set;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -42,6 +44,7 @@ public class DataSeeder implements CommandLineRunner {
             CategoryRepository categoryRepository,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder) {
+
         this.roleRepository = roleRepository;
         this.categoryRepository = categoryRepository;
         this.userRepository = userRepository;
@@ -51,38 +54,117 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        Role userRole = roleRepository.findByRoleName(RoleName.USER)
-                .orElseGet(() -> roleRepository.save(new Role(RoleName.USER)));
-        Role adminRole = roleRepository.findByRoleName(RoleName.ADMIN)
-                .orElseGet(() -> roleRepository.save(new Role(RoleName.ADMIN)));
 
-        List<Category> defaults = List.of(
-                new Category("Furniture", "Sofas, tables, chairs, desks, and home furnishings", "armchair"),
-                new Category("Appliances", "Kitchen appliances, air coolers, vacuum cleaners, and electronics", "refrigerator"),
-                new Category("Study", "Study desks, lamps, whiteboards, monitors, and books", "book-open"),
-                new Category("Kitchen", "Mixers, coffee makers, cookware sets, and dining gear", "utensils"),
-                new Category("Outdoor", "Camping tents, bicycles, travel bags, and patio gear", "tent"),
-                new Category("Kids", "Strollers, cribs, toys, kids bikes, and learning kits", "baby"),
-                new Category("Others", "Tools, party supplies, cameras, and miscellaneous household items", "box")
+        seedRoles();
+        seedCategories();
+
+        if (adminSeedEnabled) {
+            seedAdmin();
+        }
+    }
+
+    private void seedRoles() {
+
+        roleRepository.findByRoleName(RoleName.USER)
+                .orElseGet(() ->
+                        roleRepository.save(new Role(RoleName.USER)));
+
+        roleRepository.findByRoleName(RoleName.ADMIN)
+                .orElseGet(() ->
+                        roleRepository.save(new Role(RoleName.ADMIN)));
+    }
+
+    private void seedCategories() {
+
+        List<Category> categories = List.of(
+
+                new Category(
+                        "Furniture",
+                        "Sofas, tables, chairs, desks and home furnishings",
+                        "armchair"
+                ),
+
+                new Category(
+                        "Appliances",
+                        "Refrigerators, washing machines and home appliances",
+                        "refrigerator"
+                ),
+
+                new Category(
+                        "Study",
+                        "Study desks, office chairs, lamps and learning equipment",
+                        "book-open"
+                ),
+
+                new Category(
+                        "Kitchen",
+                        "Mixers, microwave ovens, cookware and kitchen equipment",
+                        "utensils"
+                ),
+
+                new Category(
+                        "Outdoor",
+                        "Camping tents, bicycles, travel and outdoor equipment",
+                        "tent"
+                ),
+
+                new Category(
+                        "Kids",
+                        "Strollers, toys, kids bicycles and learning kits",
+                        "baby"
+                )
         );
 
-        for (Category cat : defaults) {
-            if (!categoryRepository.existsByCategoryNameIgnoreCase(cat.getCategoryName())) {
-                categoryRepository.save(cat);
+        for (Category category : categories) {
+
+            boolean exists =
+                    categoryRepository.existsByCategoryNameIgnoreCase(
+                            category.getCategoryName()
+                    );
+
+            if (!exists) {
+                categoryRepository.save(category);
             }
         }
+    }
 
-        if (adminSeedEnabled && !userRepository.existsByEmailIgnoreCase(adminEmail)) {
-            User admin = new User();
-            admin.setFullName(adminFullName);
-            admin.setEmail(adminEmail);
-            admin.setMobileNumber("9999999999");
-            admin.setPassword(passwordEncoder.encode(adminPassword));
-            admin.setCity("Bengaluru");
-            admin.setArea("HQ");
-            admin.setAccountStatus(AccountStatus.ACTIVE);
-            admin.setRoles(Set.of(adminRole, userRole));
-            userRepository.save(admin);
+    private void seedAdmin() {
+
+        if (userRepository.existsByEmailIgnoreCase(adminEmail)) {
+            return;
         }
+
+        Role adminRole = roleRepository
+                .findByRoleName(RoleName.ADMIN)
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "ADMIN role was not initialized"
+                        ));
+
+        Role userRole = roleRepository
+                .findByRoleName(RoleName.USER)
+                .orElseThrow(() ->
+                        new IllegalStateException(
+                                "USER role was not initialized"
+                        ));
+
+        User admin = new User();
+
+        admin.setFullName(adminFullName);
+        admin.setEmail(adminEmail);
+        admin.setMobileNumber("9999999999");
+
+        admin.setPassword(
+                passwordEncoder.encode(adminPassword)
+        );
+
+        admin.setCity("Hyderabad");
+        admin.setArea("Headquarters");
+
+        admin.setAccountStatus(AccountStatus.ACTIVE);
+
+        admin.setRoles(Set.of(adminRole, userRole));
+
+        userRepository.save(admin);
     }
 }

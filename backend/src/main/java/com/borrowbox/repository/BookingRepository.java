@@ -1,15 +1,17 @@
 package com.borrowbox.repository;
 
-import com.borrowbox.entity.Booking;
-import com.borrowbox.enums.BookingStatus;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.util.List;
+
+import com.borrowbox.entity.Booking;
+import com.borrowbox.enums.BookingStatus;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
@@ -57,7 +59,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
               com.borrowbox.enums.BookingStatus.COMPLETED
           )
     """)
-    boolean hasApprovedOrActiveBookingForItem(@Param("productId") Long productId, @Param("borrowerId") Long borrowerId);
+    boolean hasQualifyingBookingForItem(@Param("productId") Long productId, @Param("borrowerId") Long borrowerId);
 
     @Query("""
         SELECT b FROM Booking b

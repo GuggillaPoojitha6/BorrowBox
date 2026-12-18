@@ -1,12 +1,44 @@
+
 package com.borrowbox.entity;
 
-import com.borrowbox.enums.DepositRefundStatus;
-import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import com.borrowbox.enums.DepositRefundStatus;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+
 @Entity
-@Table(name = "deposit_transactions")
+@Table(
+    name = "deposit_transactions",
+    indexes = {
+        @Index(
+            name = "idx_deposit_booking",
+            columnList = "booking_id"
+        ),
+        @Index(
+            name = "idx_deposit_borrower",
+            columnList = "borrower_id"
+        ),
+        @Index(
+            name = "idx_deposit_owner",
+            columnList = "owner_id"
+        )
+    }
+)
 public class DepositTransaction {
 
     @Id
@@ -42,7 +74,12 @@ public class DepositTransaction {
     @Column(name = "reason", length = 500)
     private String reason;
 
-    @Column(name = "transaction_reference", nullable = false, unique = true, length = 80)
+    @Column(
+        name = "transaction_reference",
+        nullable = false,
+        unique = true,
+        length = 80
+    )
     private String transactionReference;
 
     @Column(name = "processed_at")
@@ -53,33 +90,131 @@ public class DepositTransaction {
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) this.createdAt = Instant.now();
-        if (this.deductedAmount == null) this.deductedAmount = BigDecimal.ZERO;
-        if (this.refundedAmount == null) this.refundedAmount = BigDecimal.ZERO;
+
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
+
+        if (deductedAmount == null) {
+            deductedAmount = BigDecimal.ZERO;
+        }
+
+        if (refundedAmount == null) {
+            refundedAmount = BigDecimal.ZERO;
+        }
+
+        if (refundStatus == null) {
+            refundStatus = DepositRefundStatus.HELD;
+        }
+
+        validateDeposit();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        validateDeposit();
+    }
+
+    private void validateDeposit() {
+
+        if (booking == null || borrower == null || owner == null) {
+            throw new IllegalArgumentException(
+                "Booking, borrower and owner are required."
+            );
+        }
+
+        if (depositAmount == null ||
+                depositAmount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                "Deposit amount cannot be negative."
+            );
+        }
+
+        if (deductedAmount == null ||
+                deductedAmount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                "Deducted amount cannot be negative."
+            );
+        }
+
+        if (refundedAmount == null ||
+                refundedAmount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                "Refunded amount cannot be negative."
+            );
+        }
+
+        if (deductedAmount.add(refundedAmount)
+                .compareTo(depositAmount) > 0) {
+            throw new IllegalArgumentException(
+                "Deducted and refunded amounts cannot exceed the deposit."
+            );
+        }
+
+        if (refundStatus == null) {
+            throw new IllegalArgumentException(
+                "Deposit status is required."
+            );
+        }
+
+        if (transactionReference == null ||
+                transactionReference.isBlank()) {
+            throw new IllegalArgumentException(
+                "Deposit record reference is required."
+            );
+        }
     }
 
     public Long getDepositId() { return depositId; }
     public void setDepositId(Long depositId) { this.depositId = depositId; }
+
     public Booking getBooking() { return booking; }
     public void setBooking(Booking booking) { this.booking = booking; }
+
     public User getBorrower() { return borrower; }
     public void setBorrower(User borrower) { this.borrower = borrower; }
+
     public User getOwner() { return owner; }
     public void setOwner(User owner) { this.owner = owner; }
+
     public BigDecimal getDepositAmount() { return depositAmount; }
-    public void setDepositAmount(BigDecimal depositAmount) { this.depositAmount = depositAmount; }
+    public void setDepositAmount(BigDecimal depositAmount) {
+        this.depositAmount = depositAmount;
+    }
+
     public BigDecimal getDeductedAmount() { return deductedAmount; }
-    public void setDeductedAmount(BigDecimal deductedAmount) { this.deductedAmount = deductedAmount; }
+    public void setDeductedAmount(BigDecimal deductedAmount) {
+        this.deductedAmount = deductedAmount;
+    }
+
     public BigDecimal getRefundedAmount() { return refundedAmount; }
-    public void setRefundedAmount(BigDecimal refundedAmount) { this.refundedAmount = refundedAmount; }
+    public void setRefundedAmount(BigDecimal refundedAmount) {
+        this.refundedAmount = refundedAmount;
+    }
+
     public DepositRefundStatus getRefundStatus() { return refundStatus; }
-    public void setRefundStatus(DepositRefundStatus refundStatus) { this.refundStatus = refundStatus; }
+    public void setRefundStatus(DepositRefundStatus refundStatus) {
+        this.refundStatus = refundStatus;
+    }
+
     public String getReason() { return reason; }
     public void setReason(String reason) { this.reason = reason; }
-    public String getTransactionReference() { return transactionReference; }
-    public void setTransactionReference(String transactionReference) { this.transactionReference = transactionReference; }
+
+    public String getTransactionReference() {
+        return transactionReference;
+    }
+
+    public void setTransactionReference(String transactionReference) {
+        this.transactionReference = transactionReference;
+    }
+
     public Instant getProcessedAt() { return processedAt; }
-    public void setProcessedAt(Instant processedAt) { this.processedAt = processedAt; }
+    public void setProcessedAt(Instant processedAt) {
+        this.processedAt = processedAt;
+    }
+
     public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
 }

@@ -1,14 +1,11 @@
 package com.borrowbox.service;
 
-import com.borrowbox.dto.*;
-import com.borrowbox.entity.*;
-import com.borrowbox.enums.*;
-import com.borrowbox.exception.BadRequestException;
-import com.borrowbox.exception.ResourceNotFoundException;
-import com.borrowbox.repository.*;
-import com.borrowbox.security.SecurityUtils;
-import com.borrowbox.util.DtoMapper;
-import jakarta.persistence.criteria.Predicate;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -16,11 +13,34 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import com.borrowbox.dto.AuthDtos;
+import com.borrowbox.dto.BookingDtos;
+import com.borrowbox.dto.CommonDtos;
+import com.borrowbox.dto.ProductDtos;
+import com.borrowbox.entity.Booking;
+import com.borrowbox.entity.Product;
+import com.borrowbox.entity.User;
+import com.borrowbox.enums.AccountStatus;
+import com.borrowbox.enums.ApprovalStatus;
+import com.borrowbox.enums.BookingStatus;
+import com.borrowbox.enums.DepositRefundStatus;
+import com.borrowbox.enums.DisputeStatus;
+import com.borrowbox.enums.PaymentStatus;
+import com.borrowbox.enums.ProductStatus;
+import com.borrowbox.exception.BadRequestException;
+import com.borrowbox.exception.ResourceNotFoundException;
+import com.borrowbox.repository.BookingRepository;
+import com.borrowbox.repository.ConversationRepository;
+import com.borrowbox.repository.DepositTransactionRepository;
+import com.borrowbox.repository.DisputeRepository;
+import com.borrowbox.repository.NotificationRepository;
+import com.borrowbox.repository.PaymentTransactionRepository;
+import com.borrowbox.repository.ProductRepository;
+import com.borrowbox.repository.UserRepository;
+import com.borrowbox.security.SecurityUtils;
+import com.borrowbox.util.DtoMapper;
+
+import jakarta.persistence.criteria.Predicate;
 
 @Service
 public class AdminService {
@@ -76,8 +96,8 @@ public class AdminService {
         dto.setOpenDisputes(disputeRepository.countByDisputeStatusIn(
                 List.of(DisputeStatus.OPEN, DisputeStatus.UNDER_REVIEW)));
 
-        BigDecimal volume = paymentRepository.sumRentalAmountByStatus(PaymentStatus.SIMULATED_PAID);
-        BigDecimal fees = paymentRepository.sumPlatformFeeByStatus(PaymentStatus.SIMULATED_PAID);
+        BigDecimal volume = paymentRepository.sumRentalAmountByStatus(PaymentStatus.CONFIRMED);
+        BigDecimal fees = paymentRepository.sumPlatformFeeByStatus(PaymentStatus.CONFIRMED);
         BigDecimal held = depositRepository.sumDepositByStatus(DepositRefundStatus.HELD);
         dto.setTotalRentalVolume(volume != null ? volume : BigDecimal.ZERO);
         dto.setTotalPlatformFees(fees != null ? fees : BigDecimal.ZERO);
@@ -196,8 +216,8 @@ public class AdminService {
     @Transactional
     public CommonDtos.AdminFinanceOverviewDto getFinanceOverview() {
         CommonDtos.AdminFinanceOverviewDto dto = new CommonDtos.AdminFinanceOverviewDto();
-        BigDecimal volume = paymentRepository.sumRentalAmountByStatus(PaymentStatus.SIMULATED_PAID);
-        BigDecimal fees = paymentRepository.sumPlatformFeeByStatus(PaymentStatus.SIMULATED_PAID);
+        BigDecimal volume = paymentRepository.sumRentalAmountByStatus(PaymentStatus.CONFIRMED);
+        BigDecimal fees = paymentRepository.sumPlatformFeeByStatus(PaymentStatus.CONFIRMED);
         BigDecimal held = depositRepository.sumDepositByStatus(DepositRefundStatus.HELD);
         BigDecimal refunded = depositRepository.sumTotalRefunded();
 

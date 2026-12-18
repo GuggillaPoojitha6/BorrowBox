@@ -1,17 +1,20 @@
+
 package com.borrowbox.dto;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 
 import com.borrowbox.enums.BookingStatus;
 import com.borrowbox.enums.DepositRefundStatus;
 import com.borrowbox.enums.PaymentStatus;
 import com.borrowbox.enums.PricingPeriod;
+
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import java.math.BigDecimal;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.util.List;
 
 public final class BookingDtos {
 
@@ -41,14 +44,9 @@ public final class BookingDtos {
     }
 
     public static class ConfirmPaymentRequest {
-        @Size(max = 50)
-        private String paymentMethod = "SIMULATED_UPI";
-
         @Size(max = 500)
         private String notes;
 
-        public String getPaymentMethod() { return paymentMethod; }
-        public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
         public String getNotes() { return notes; }
         public void setNotes(String notes) { this.notes = notes; }
     }
@@ -111,7 +109,7 @@ public final class BookingDtos {
         private String paymentMethod;
         private PaymentStatus paymentStatus;
         private String transactionReference;
-        private boolean simulated;
+        private boolean simulated = false;
         private String notes;
         private Instant transactionDate;
 
@@ -140,7 +138,7 @@ public final class BookingDtos {
         public String getTransactionReference() { return transactionReference; }
         public void setTransactionReference(String transactionReference) { this.transactionReference = transactionReference; }
         public boolean isSimulated() { return simulated; }
-        public void setSimulated(boolean simulated) { this.simulated = simulated; }
+        public void setSimulated(boolean simulated) { this.simulated = false; }
         public String getNotes() { return notes; }
         public void setNotes(String notes) { this.notes = notes; }
         public Instant getTransactionDate() { return transactionDate; }

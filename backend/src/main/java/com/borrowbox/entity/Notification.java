@@ -1,11 +1,38 @@
+
 package com.borrowbox.entity;
 
-import com.borrowbox.enums.NotificationType;
-import jakarta.persistence.*;
 import java.time.Instant;
 
+import com.borrowbox.enums.NotificationType;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
 @Entity
-@Table(name = "notifications")
+@Table(
+    name = "notifications",
+    indexes = {
+        @Index(
+            name = "idx_notifications_user_read_created",
+            columnList = "user_id, is_read, created_at"
+        ),
+        @Index(
+            name = "idx_notifications_reference",
+            columnList = "reference_id"
+        )
+    }
+)
 public class Notification {
 
     @Id
@@ -38,25 +65,63 @@ public class Notification {
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) {
-            this.createdAt = Instant.now();
+        if (user == null) {
+            throw new IllegalStateException("Notification user is required.");
+        }
+
+        if (title == null || title.isBlank()) {
+            throw new IllegalStateException("Notification title cannot be empty.");
+        }
+
+        if (message == null || message.isBlank()) {
+            throw new IllegalStateException("Notification message cannot be empty.");
+        }
+
+        if (notificationType == null) {
+            throw new IllegalStateException("Notification type is required.");
+        }
+
+        title = title.trim();
+        message = message.trim();
+
+        if (title.length() > 160 || message.length() > 500) {
+            throw new IllegalStateException(
+                "Notification title or message exceeds the allowed length."
+            );
+        }
+
+        if (createdAt == null) {
+            createdAt = Instant.now();
         }
     }
 
     public Long getNotificationId() { return notificationId; }
-    public void setNotificationId(Long notificationId) { this.notificationId = notificationId; }
+    public void setNotificationId(Long notificationId) {
+        this.notificationId = notificationId;
+    }
+
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }
+
     public String getMessage() { return message; }
     public void setMessage(String message) { this.message = message; }
+
     public NotificationType getNotificationType() { return notificationType; }
-    public void setNotificationType(NotificationType notificationType) { this.notificationType = notificationType; }
+    public void setNotificationType(NotificationType notificationType) {
+        this.notificationType = notificationType;
+    }
+
     public boolean isRead() { return isRead; }
     public void setRead(boolean read) { isRead = read; }
+
     public Long getReferenceId() { return referenceId; }
-    public void setReferenceId(Long referenceId) { this.referenceId = referenceId; }
+    public void setReferenceId(Long referenceId) {
+        this.referenceId = referenceId;
+    }
+
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

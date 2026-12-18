@@ -1,10 +1,31 @@
+
 package com.borrowbox.entity;
 
-import jakarta.persistence.*;
 import java.time.Instant;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
+
 @Entity
-@Table(name = "pickup_condition_reports")
+@Table(
+    name = "pickup_condition_reports",
+    indexes = {
+        @Index(
+            name = "idx_pickup_report_recorded_by",
+            columnList = "recorded_by"
+        )
+    }
+)
 public class PickupConditionReport {
 
     @Id
@@ -27,28 +48,73 @@ public class PickupConditionReport {
     private String photoUrls;
 
     @Column(name = "handover_verified", nullable = false)
-    private boolean handoverVerified = true;
+    private boolean handoverVerified = false;
 
     @Column(name = "recorded_at", nullable = false, updatable = false)
     private Instant recordedAt;
 
     @PrePersist
     protected void onCreate() {
-        if (this.recordedAt == null) this.recordedAt = Instant.now();
+
+        if (booking == null) {
+            throw new IllegalStateException("Booking is required.");
+        }
+
+        if (recordedBy == null) {
+            throw new IllegalStateException("Recorded by user is required.");
+        }
+
+        if (conditionNotes == null || conditionNotes.isBlank()) {
+            throw new IllegalStateException("Condition notes are required.");
+        }
+
+        conditionNotes = conditionNotes.trim();
+
+        if (conditionNotes.length() > 1000) {
+            throw new IllegalStateException(
+                "Condition notes cannot exceed 1000 characters."
+            );
+        }
+
+        if (photoUrls != null) {
+            photoUrls = photoUrls.trim();
+
+            if (photoUrls.isEmpty()) {
+                photoUrls = null;
+            } else if (photoUrls.length() > 1500) {
+                throw new IllegalStateException(
+                    "Photo URLs cannot exceed 1500 characters."
+                );
+            }
+        }
+
+        if (recordedAt == null) {
+            recordedAt = Instant.now();
+        }
     }
 
     public Long getReportId() { return reportId; }
     public void setReportId(Long reportId) { this.reportId = reportId; }
+
     public Booking getBooking() { return booking; }
     public void setBooking(Booking booking) { this.booking = booking; }
+
     public User getRecordedBy() { return recordedBy; }
     public void setRecordedBy(User recordedBy) { this.recordedBy = recordedBy; }
+
     public String getConditionNotes() { return conditionNotes; }
-    public void setConditionNotes(String conditionNotes) { this.conditionNotes = conditionNotes; }
+    public void setConditionNotes(String conditionNotes) {
+        this.conditionNotes = conditionNotes;
+    }
+
     public String getPhotoUrls() { return photoUrls; }
     public void setPhotoUrls(String photoUrls) { this.photoUrls = photoUrls; }
+
     public boolean isHandoverVerified() { return handoverVerified; }
-    public void setHandoverVerified(boolean handoverVerified) { this.handoverVerified = handoverVerified; }
+    public void setHandoverVerified(boolean handoverVerified) {
+        this.handoverVerified = handoverVerified;
+    }
+
     public Instant getRecordedAt() { return recordedAt; }
     public void setRecordedAt(Instant recordedAt) { this.recordedAt = recordedAt; }
 }

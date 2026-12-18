@@ -1,19 +1,28 @@
 package com.borrowbox.service;
 
+import java.time.Instant;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.borrowbox.dto.CommonDtos;
-import com.borrowbox.entity.*;
+import com.borrowbox.entity.Conversation;
+import com.borrowbox.entity.Message;
+import com.borrowbox.entity.Product;
+import com.borrowbox.entity.ProductImage;
+import com.borrowbox.entity.User;
 import com.borrowbox.enums.NotificationType;
 import com.borrowbox.exception.BadRequestException;
 import com.borrowbox.exception.ForbiddenException;
 import com.borrowbox.exception.ResourceNotFoundException;
-import com.borrowbox.repository.*;
+import com.borrowbox.repository.BookingRepository;
+import com.borrowbox.repository.ConversationRepository;
+import com.borrowbox.repository.MessageRepository;
+import com.borrowbox.repository.ProductRepository;
+import com.borrowbox.repository.UserRepository;
 import com.borrowbox.security.SecurityUtils;
 import com.borrowbox.util.DtoMapper;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
 
 @Service
 public class ConversationService {
@@ -152,16 +161,16 @@ public class ConversationService {
                 .map(ProductImage::getImageUrl)
                 .orElse(null));
         dto.setBookingId(c.getBooking() != null ? c.getBooking().getBookingId() : null);
-        boolean revealContact = bookingRepository.hasApprovedOrActiveBookingForItem(
+        boolean revealContact = bookingRepository.hasQualifyingBookingForItem(
                 c.getItem().getProductId(), c.getBorrower().getUserId());
         dto.setOwner(dtoMapper.toPublicUser(c.getOwner(), revealContact));
         dto.setBorrower(dtoMapper.toPublicUser(c.getBorrower(), revealContact));
 
-        var last = messageRepository.findFirstByConversationConversationIdOrderByCreatedAtDesc(c.getConversationId());
-        if (last != null) {
+        messageRepository.findFirstByConversationConversationIdOrderByCreatedAtDesc(c.getConversationId())
+        .ifPresent(last -> {
             dto.setLastMessage(last.getContent());
             dto.setLastMessageAt(last.getCreatedAt());
-        }
+        });
         if (currentUserId != null) {
             dto.setUnreadCount(messageRepository.countByConversationConversationIdAndSenderUserIdNotAndIsReadFalse(
                     c.getConversationId(), currentUserId));

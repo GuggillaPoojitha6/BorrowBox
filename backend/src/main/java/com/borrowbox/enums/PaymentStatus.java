@@ -1,8 +1,12 @@
+
 package com.borrowbox.enums;
 
 public enum PaymentStatus {
     PENDING,
-    SIMULATED_PAID,
+    BORROWER_REPORTED,
+    CONFIRMED,
+    PARTIALLY_REFUNDED,
     REFUNDED,
-    PARTIAL_REFUND
+    DISPUTED,
+    CANCELLED
 }

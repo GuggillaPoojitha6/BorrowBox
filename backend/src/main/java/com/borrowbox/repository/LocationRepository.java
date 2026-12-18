@@ -1,12 +1,21 @@
+
 package com.borrowbox.repository;
 
-import com.borrowbox.entity.Location;
-import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.borrowbox.entity.Location;
+
 public interface LocationRepository extends JpaRepository<Location, Long> {
+
     List<Location> findByActiveTrueOrderByCityAscAreaAsc();
+
     List<Location> findByCityIgnoreCaseAndActiveTrueOrderByAreaAsc(String city);
-    Optional<Location> findFirstByCityIgnoreCaseAndAreaIgnoreCase(String city, String area);
+
+    Optional<Location> findFirstByCityIgnoreCaseAndAreaIgnoreCaseAndActiveTrue(
+            String city,
+            String area
+    );
 }

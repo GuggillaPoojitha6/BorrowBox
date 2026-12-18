@@ -1,7 +1,15 @@
+
 package com.borrowbox.entity;
 
-import jakarta.persistence.*;
 import java.time.Instant;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "categories")
@@ -36,38 +44,90 @@ public class Category {
         this.categoryName = categoryName;
         this.slug = toSlug(categoryName);
         this.description = description;
-        this.icon = icon;
+        this.icon = (icon == null || icon.isBlank()) ? "box" : icon;
         this.active = true;
     }
 
     @PrePersist
     protected void onCreate() {
-        if (this.createdAt == null) this.createdAt = Instant.now();
-        if (this.slug == null || this.slug.isBlank()) this.slug = toSlug(this.categoryName);
+        if (this.createdAt == null) {
+            this.createdAt = Instant.now();
+        }
+
+        if (this.slug == null || this.slug.isBlank()) {
+            this.slug = toSlug(this.categoryName);
+        }
+
+        if (this.icon == null || this.icon.isBlank()) {
+            this.icon = "box";
+        }
     }
 
     private String toSlug(String input) {
-        if (input == null) return "category";
-        return input.trim().toLowerCase().replaceAll("[^a-z0-9]+", "-").replaceAll("(^-|-$)", "");
+        if (input == null || input.isBlank()) {
+            return "category";
+        }
+
+        return input.trim()
+                .toLowerCase()
+                .replaceAll("[^a-z0-9]+", "-")
+                .replaceAll("(^-|-$)", "");
     }
 
-    public Long getCategoryId() { return categoryId; }
-    public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
-    public String getCategoryName() { return categoryName; }
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
-        if (this.slug == null || this.slug.isBlank()) {
-            this.slug = toSlug(categoryName);
-        }
+        this.slug = toSlug(categoryName);
     }
-    public String getSlug() { return slug; }
-    public void setSlug(String slug) { this.slug = slug; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public String getIcon() { return icon; }
-    public void setIcon(String icon) { this.icon = icon; }
-    public boolean isActive() { return active; }
-    public void setActive(boolean active) { this.active = active; }
-    public Instant getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Instant createdAt) {
+        this.createdAt = createdAt;
+    }
 }
