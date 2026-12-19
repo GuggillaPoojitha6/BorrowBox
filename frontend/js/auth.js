@@ -188,6 +188,23 @@ window.auth = (function () {
     return true;
   }
 
+  function isProfileComplete() {
+    const user = getUser();
+    if (!user) return false;
+    const hasName = Boolean(user.fullName && user.fullName.trim().length >= 2);
+    const hasMobile = Boolean(user.mobileNumber && user.mobileNumber.trim().length >= 7);
+    const hasCity = Boolean((user.city && user.city.trim()) || (getLocation().city || '').trim());
+    return hasName && hasMobile && hasCity;
+  }
+
+  function ensureProfileComplete(returnUrl) {
+    if (!requireAuth()) return false;
+    if (isProfileComplete()) return true;
+    const target = returnUrl || window.location.href;
+    window.location.href = pageUrl('profile.html') + '?complete=1&redirect=' + encodeURIComponent(target);
+    return false;
+  }
+
   return {
     pageUrl,
     getToken,
@@ -204,6 +221,8 @@ window.auth = (function () {
     refreshMe,
     logout,
     requireAuth,
-    requireAdmin
+    requireAdmin,
+    isProfileComplete,
+    ensureProfileComplete
   };
 })();

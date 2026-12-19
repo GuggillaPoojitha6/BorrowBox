@@ -101,6 +101,18 @@ public class Booking {
     @Column(name = "pickup_code", length = 20)
     private String pickupCode;
 
+    @Column(name = "proposed_return_date")
+    private LocalDate proposedReturnDate;
+
+    @Column(name = "proposed_return_time", length = 20)
+    private String proposedReturnTime;
+
+    @Column(name = "proposed_return_location", length = 300)
+    private String proposedReturnLocation;
+
+    @Column(name = "return_requested_at")
+    private Instant returnRequestedAt;
+
     @Column(name = "requested_at", nullable = false, updatable = false)
     private Instant requestedAt;
 
@@ -276,6 +288,18 @@ public class Booking {
 
     public String getPickupCode() { return pickupCode; }
     public void setPickupCode(String pickupCode) { this.pickupCode = pickupCode; }
+
+    public LocalDate getProposedReturnDate() { return proposedReturnDate; }
+    public void setProposedReturnDate(LocalDate proposedReturnDate) { this.proposedReturnDate = proposedReturnDate; }
+
+    public String getProposedReturnTime() { return proposedReturnTime; }
+    public void setProposedReturnTime(String proposedReturnTime) { this.proposedReturnTime = proposedReturnTime; }
+
+    public String getProposedReturnLocation() { return proposedReturnLocation; }
+    public void setProposedReturnLocation(String proposedReturnLocation) { this.proposedReturnLocation = proposedReturnLocation; }
+
+    public Instant getReturnRequestedAt() { return returnRequestedAt; }
+    public void setReturnRequestedAt(Instant returnRequestedAt) { this.returnRequestedAt = returnRequestedAt; }
 
     public Instant getRequestedAt() { return requestedAt; }
     public void setRequestedAt(Instant requestedAt) {

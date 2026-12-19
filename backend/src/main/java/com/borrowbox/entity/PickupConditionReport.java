@@ -2,6 +2,7 @@
 package com.borrowbox.entity;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -49,6 +50,27 @@ public class PickupConditionReport {
 
     @Column(name = "handover_verified", nullable = false)
     private boolean handoverVerified = false;
+
+    @Column(name = "pickup_date")
+    private LocalDate pickupDate;
+
+    @Column(name = "pickup_time", length = 20)
+    private String pickupTime;
+
+    @Column(name = "meeting_location", length = 300)
+    private String meetingLocation;
+
+    @Column(name = "owner_confirmed", nullable = false)
+    private boolean ownerConfirmed = false;
+
+    @Column(name = "owner_confirmed_at")
+    private Instant ownerConfirmedAt;
+
+    @Column(name = "borrower_confirmed", nullable = false)
+    private boolean borrowerConfirmed = false;
+
+    @Column(name = "borrower_confirmed_at")
+    private Instant borrowerConfirmedAt;
 
     @Column(name = "recorded_at", nullable = false, updatable = false)
     private Instant recordedAt;
@@ -117,4 +139,25 @@ public class PickupConditionReport {
 
     public Instant getRecordedAt() { return recordedAt; }
     public void setRecordedAt(Instant recordedAt) { this.recordedAt = recordedAt; }
+
+    public LocalDate getPickupDate() { return pickupDate; }
+    public void setPickupDate(LocalDate pickupDate) { this.pickupDate = pickupDate; }
+
+    public String getPickupTime() { return pickupTime; }
+    public void setPickupTime(String pickupTime) { this.pickupTime = pickupTime; }
+
+    public String getMeetingLocation() { return meetingLocation; }
+    public void setMeetingLocation(String meetingLocation) { this.meetingLocation = meetingLocation; }
+
+    public boolean isOwnerConfirmed() { return ownerConfirmed; }
+    public void setOwnerConfirmed(boolean ownerConfirmed) { this.ownerConfirmed = ownerConfirmed; }
+
+    public Instant getOwnerConfirmedAt() { return ownerConfirmedAt; }
+    public void setOwnerConfirmedAt(Instant ownerConfirmedAt) { this.ownerConfirmedAt = ownerConfirmedAt; }
+
+    public boolean isBorrowerConfirmed() { return borrowerConfirmed; }
+    public void setBorrowerConfirmed(boolean borrowerConfirmed) { this.borrowerConfirmed = borrowerConfirmed; }
+
+    public Instant getBorrowerConfirmedAt() { return borrowerConfirmedAt; }
+    public void setBorrowerConfirmedAt(Instant borrowerConfirmedAt) { this.borrowerConfirmedAt = borrowerConfirmedAt; }
 }

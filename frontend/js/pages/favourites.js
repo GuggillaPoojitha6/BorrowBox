@@ -1,5 +1,9 @@
 document.addEventListener('DOMContentLoaded', async () => {
   if (!window.auth.requireAuth()) return;
+  if (window.auth.getActiveRole() === 'OWNER') {
+    window.location.href = 'owner-dashboard.html';
+    return;
+  }
   localStorage.setItem('bb_active_role', 'BORROWER');
   await window.navbar.render('favourites');
 

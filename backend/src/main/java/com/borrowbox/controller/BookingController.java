@@ -50,7 +50,7 @@ public class BookingController {
         );
     }
 
-    @GetMapping("/owner/requests")
+    @GetMapping({"/owner/requests", "/owner-requests"})
     public ResponseEntity<ApiResponse<ProductDtos.PagedResponse<BookingDtos.BookingDto>>> getOwnerRequests(
             @RequestParam(required = false) BookingStatus status,
             @RequestParam(defaultValue = "0") int page,
@@ -129,8 +129,7 @@ public class BookingController {
     @PostMapping("/{id}/confirm")
     public ResponseEntity<ApiResponse<BookingDtos.BookingDto>> confirmBooking(
             @PathVariable Long id,
-            @RequestBody(required = false)
-            BookingDtos.ConfirmPaymentRequest request) {
+            @Valid @RequestBody(required = false) BookingDtos.ConfirmPaymentRequest request) {
 
         return ResponseEntity.ok(
                 ApiResponse.ok(
@@ -146,12 +145,13 @@ public class BookingController {
      */
     @PostMapping("/{id}/confirm-receipt")
     public ResponseEntity<ApiResponse<BookingDtos.BookingDto>> acknowledgeManualExchange(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) BookingDtos.AcknowledgeExchangeRequest request) {
 
         return ResponseEntity.ok(
                 ApiResponse.ok(
                         "Manual exchange acknowledged by both parties. Pickup is now permitted.",
-                        bookingService.acknowledgeManualExchange(id)
+                        bookingService.acknowledgeManualExchange(id, request)
                 )
         );
     }
@@ -169,11 +169,23 @@ public class BookingController {
         );
     }
 
+    @PostMapping("/{id}/pickup/confirm")
+    public ResponseEntity<ApiResponse<BookingDtos.BookingDto>> confirmPickup(
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) BookingDtos.ConfirmPickupRequest request) {
+
+        return ResponseEntity.ok(
+                ApiResponse.ok(
+                        "Physical pickup handover confirmation recorded.",
+                        bookingService.confirmPickup(id, request)
+                )
+        );
+    }
+
     @PostMapping("/{id}/request-return")
     public ResponseEntity<ApiResponse<BookingDtos.BookingDto>> requestReturn(
             @PathVariable Long id,
-            @RequestBody(required = false)
-            BookingDtos.ReturnRequestDto request) {
+            @Valid @RequestBody(required = false) BookingDtos.ReturnRequestDto request) {
 
         return ResponseEntity.ok(
                 ApiResponse.ok(
@@ -192,6 +204,31 @@ public class BookingController {
                 ApiResponse.ok(
                         "Return inspected. Manual deposit settlement is pending.",
                         bookingService.verifyReturn(id, request)
+                )
+        );
+    }
+
+    @PostMapping("/{id}/return/confirm")
+    public ResponseEntity<ApiResponse<BookingDtos.BookingDto>> confirmReturnByBorrower(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                ApiResponse.ok(
+                        "Return inspection acknowledged by borrower.",
+                        bookingService.confirmReturnByBorrower(id)
+                )
+        );
+    }
+
+    @PostMapping("/{id}/deposit/settle")
+    public ResponseEntity<ApiResponse<BookingDtos.BookingDto>> settleDeposit(
+            @PathVariable Long id,
+            @Valid @RequestBody(required = false) BookingDtos.SettleDepositRequest request) {
+
+        return ResponseEntity.ok(
+                ApiResponse.ok(
+                        "Manual security deposit settlement confirmation recorded.",
+                        bookingService.settleDeposit(id, request)
                 )
         );
     }

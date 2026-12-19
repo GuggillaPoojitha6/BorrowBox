@@ -44,9 +44,51 @@ public final class BookingDtos {
     }
 
     public static class ConfirmPaymentRequest {
+        @DecimalMin(value = "0.00", message = "Amount reported cannot be negative")
+        private BigDecimal amountReported;
+
+        private LocalDate exchangeDate;
+
+        @Size(max = 20)
+        private String exchangeTime;
+
+        @Size(max = 300)
+        private String exchangeLocation;
+
+        @Size(max = 60)
+        private String exchangeType;
+
         @Size(max = 500)
         private String notes;
 
+        public BigDecimal getAmountReported() { return amountReported; }
+        public void setAmountReported(BigDecimal amountReported) { this.amountReported = amountReported; }
+        public LocalDate getExchangeDate() { return exchangeDate; }
+        public void setExchangeDate(LocalDate exchangeDate) { this.exchangeDate = exchangeDate; }
+        public String getExchangeTime() { return exchangeTime; }
+        public void setExchangeTime(String exchangeTime) { this.exchangeTime = exchangeTime; }
+        public String getExchangeLocation() { return exchangeLocation; }
+        public void setExchangeLocation(String exchangeLocation) { this.exchangeLocation = exchangeLocation; }
+        public String getExchangeType() { return exchangeType; }
+        public void setExchangeType(String exchangeType) { this.exchangeType = exchangeType; }
+        public String getNotes() { return notes; }
+        public void setNotes(String notes) { this.notes = notes; }
+    }
+
+    public static class AcknowledgeExchangeRequest {
+        @DecimalMin(value = "0.00", message = "Confirmed amount cannot be negative")
+        private BigDecimal confirmedAmount;
+
+        @Size(max = 80)
+        private String exchangeReference;
+
+        @Size(max = 500)
+        private String notes;
+
+        public BigDecimal getConfirmedAmount() { return confirmedAmount; }
+        public void setConfirmedAmount(BigDecimal confirmedAmount) { this.confirmedAmount = confirmedAmount; }
+        public String getExchangeReference() { return exchangeReference; }
+        public void setExchangeReference(String exchangeReference) { this.exchangeReference = exchangeReference; }
         public String getNotes() { return notes; }
         public void setNotes(String notes) { this.notes = notes; }
     }
@@ -56,19 +98,79 @@ public final class BookingDtos {
         @Size(max = 1000)
         private String conditionNotes;
 
+        private LocalDate pickupDate;
+
+        @Size(max = 20)
+        private String pickupTime;
+
+        @Size(max = 300)
+        private String meetingLocation;
+
+        @Size(max = 20)
+        private String pickupCode;
+
         @Size(max = 1500)
         private String photoUrls;
 
         public String getConditionNotes() { return conditionNotes; }
         public void setConditionNotes(String conditionNotes) { this.conditionNotes = conditionNotes; }
+        public LocalDate getPickupDate() { return pickupDate; }
+        public void setPickupDate(LocalDate pickupDate) { this.pickupDate = pickupDate; }
+        public String getPickupTime() { return pickupTime; }
+        public void setPickupTime(String pickupTime) { this.pickupTime = pickupTime; }
+        public String getMeetingLocation() { return meetingLocation; }
+        public void setMeetingLocation(String meetingLocation) { this.meetingLocation = meetingLocation; }
+        public String getPickupCode() { return pickupCode; }
+        public void setPickupCode(String pickupCode) { this.pickupCode = pickupCode; }
         public String getPhotoUrls() { return photoUrls; }
         public void setPhotoUrls(String photoUrls) { this.photoUrls = photoUrls; }
     }
 
-    public static class ReturnRequestDto {
+    public static class ConfirmPickupRequest {
+        private LocalDate pickupDate;
+
+        @Size(max = 20)
+        private String pickupTime;
+
+        @Size(max = 300)
+        private String meetingLocation;
+
+        @Size(max = 20)
+        private String pickupCode;
+
         @Size(max = 500)
         private String notes;
 
+        public LocalDate getPickupDate() { return pickupDate; }
+        public void setPickupDate(LocalDate pickupDate) { this.pickupDate = pickupDate; }
+        public String getPickupTime() { return pickupTime; }
+        public void setPickupTime(String pickupTime) { this.pickupTime = pickupTime; }
+        public String getMeetingLocation() { return meetingLocation; }
+        public void setMeetingLocation(String meetingLocation) { this.meetingLocation = meetingLocation; }
+        public String getPickupCode() { return pickupCode; }
+        public void setPickupCode(String pickupCode) { this.pickupCode = pickupCode; }
+        public String getNotes() { return notes; }
+        public void setNotes(String notes) { this.notes = notes; }
+    }
+
+    public static class ReturnRequestDto {
+        private LocalDate proposedReturnDate;
+
+        @Size(max = 20)
+        private String proposedReturnTime;
+
+        @Size(max = 300)
+        private String proposedReturnLocation;
+
+        @Size(max = 500)
+        private String notes;
+
+        public LocalDate getProposedReturnDate() { return proposedReturnDate; }
+        public void setProposedReturnDate(LocalDate proposedReturnDate) { this.proposedReturnDate = proposedReturnDate; }
+        public String getProposedReturnTime() { return proposedReturnTime; }
+        public void setProposedReturnTime(String proposedReturnTime) { this.proposedReturnTime = proposedReturnTime; }
+        public String getProposedReturnLocation() { return proposedReturnLocation; }
+        public void setProposedReturnLocation(String proposedReturnLocation) { this.proposedReturnLocation = proposedReturnLocation; }
         public String getNotes() { return notes; }
         public void setNotes(String notes) { this.notes = notes; }
     }
@@ -77,6 +179,17 @@ public final class BookingDtos {
         @NotBlank(message = "Return inspection notes are required")
         @Size(max = 1000)
         private String conditionNotes;
+
+        @Size(max = 40)
+        private String itemCondition;
+
+        private LocalDate returnDate;
+
+        @Size(max = 20)
+        private String returnTime;
+
+        @Size(max = 300)
+        private String returnLocation;
 
         private boolean damageFound = false;
 
@@ -88,12 +201,57 @@ public final class BookingDtos {
 
         public String getConditionNotes() { return conditionNotes; }
         public void setConditionNotes(String conditionNotes) { this.conditionNotes = conditionNotes; }
+        public String getItemCondition() { return itemCondition; }
+        public void setItemCondition(String itemCondition) { this.itemCondition = itemCondition; }
+        public LocalDate getReturnDate() { return returnDate; }
+        public void setReturnDate(LocalDate returnDate) { this.returnDate = returnDate; }
+        public String getReturnTime() { return returnTime; }
+        public void setReturnTime(String returnTime) { this.returnTime = returnTime; }
+        public String getReturnLocation() { return returnLocation; }
+        public void setReturnLocation(String returnLocation) { this.returnLocation = returnLocation; }
         public boolean isDamageFound() { return damageFound; }
         public void setDamageFound(boolean damageFound) { this.damageFound = damageFound; }
         public BigDecimal getDeductionAmount() { return deductionAmount; }
         public void setDeductionAmount(BigDecimal deductionAmount) { this.deductionAmount = deductionAmount; }
         public String getPhotoUrls() { return photoUrls; }
         public void setPhotoUrls(String photoUrls) { this.photoUrls = photoUrls; }
+    }
+
+    public static class SettleDepositRequest {
+        @Size(max = 40)
+        private String settlementOutcome;
+
+        @DecimalMin(value = "0.00", message = "Refund amount cannot be negative")
+        private BigDecimal refundAmount;
+
+        @DecimalMin(value = "0.00", message = "Deduction amount cannot be negative")
+        private BigDecimal deductionAmount;
+
+        private LocalDate settlementDate;
+
+        @Size(max = 20)
+        private String settlementTime;
+
+        @Size(max = 300)
+        private String settlementLocation;
+
+        @Size(max = 500)
+        private String reason;
+
+        public String getSettlementOutcome() { return settlementOutcome; }
+        public void setSettlementOutcome(String settlementOutcome) { this.settlementOutcome = settlementOutcome; }
+        public BigDecimal getRefundAmount() { return refundAmount; }
+        public void setRefundAmount(BigDecimal refundAmount) { this.refundAmount = refundAmount; }
+        public BigDecimal getDeductionAmount() { return deductionAmount; }
+        public void setDeductionAmount(BigDecimal deductionAmount) { this.deductionAmount = deductionAmount; }
+        public LocalDate getSettlementDate() { return settlementDate; }
+        public void setSettlementDate(LocalDate settlementDate) { this.settlementDate = settlementDate; }
+        public String getSettlementTime() { return settlementTime; }
+        public void setSettlementTime(String settlementTime) { this.settlementTime = settlementTime; }
+        public String getSettlementLocation() { return settlementLocation; }
+        public void setSettlementLocation(String settlementLocation) { this.settlementLocation = settlementLocation; }
+        public String getReason() { return reason; }
+        public void setReason(String reason) { this.reason = reason; }
     }
 
     public static class PaymentTransactionDto {
@@ -111,6 +269,17 @@ public final class BookingDtos {
         private String transactionReference;
         private boolean simulated = false;
         private String notes;
+        private BigDecimal amountReported;
+        private LocalDate exchangeDate;
+        private String exchangeTime;
+        private String exchangeLocation;
+        private String exchangeType;
+        private String reportedByName;
+        private Instant reportedAt;
+        private BigDecimal confirmedAmount;
+        private String ownerAcknowledgementNotes;
+        private String acknowledgedByName;
+        private Instant acknowledgedAt;
         private Instant transactionDate;
 
         public Long getTransactionId() { return transactionId; }
@@ -141,6 +310,28 @@ public final class BookingDtos {
         public void setSimulated(boolean simulated) { this.simulated = false; }
         public String getNotes() { return notes; }
         public void setNotes(String notes) { this.notes = notes; }
+        public BigDecimal getAmountReported() { return amountReported; }
+        public void setAmountReported(BigDecimal amountReported) { this.amountReported = amountReported; }
+        public LocalDate getExchangeDate() { return exchangeDate; }
+        public void setExchangeDate(LocalDate exchangeDate) { this.exchangeDate = exchangeDate; }
+        public String getExchangeTime() { return exchangeTime; }
+        public void setExchangeTime(String exchangeTime) { this.exchangeTime = exchangeTime; }
+        public String getExchangeLocation() { return exchangeLocation; }
+        public void setExchangeLocation(String exchangeLocation) { this.exchangeLocation = exchangeLocation; }
+        public String getExchangeType() { return exchangeType; }
+        public void setExchangeType(String exchangeType) { this.exchangeType = exchangeType; }
+        public String getReportedByName() { return reportedByName; }
+        public void setReportedByName(String reportedByName) { this.reportedByName = reportedByName; }
+        public Instant getReportedAt() { return reportedAt; }
+        public void setReportedAt(Instant reportedAt) { this.reportedAt = reportedAt; }
+        public BigDecimal getConfirmedAmount() { return confirmedAmount; }
+        public void setConfirmedAmount(BigDecimal confirmedAmount) { this.confirmedAmount = confirmedAmount; }
+        public String getOwnerAcknowledgementNotes() { return ownerAcknowledgementNotes; }
+        public void setOwnerAcknowledgementNotes(String ownerAcknowledgementNotes) { this.ownerAcknowledgementNotes = ownerAcknowledgementNotes; }
+        public String getAcknowledgedByName() { return acknowledgedByName; }
+        public void setAcknowledgedByName(String acknowledgedByName) { this.acknowledgedByName = acknowledgedByName; }
+        public Instant getAcknowledgedAt() { return acknowledgedAt; }
+        public void setAcknowledgedAt(Instant acknowledgedAt) { this.acknowledgedAt = acknowledgedAt; }
         public Instant getTransactionDate() { return transactionDate; }
         public void setTransactionDate(Instant transactionDate) { this.transactionDate = transactionDate; }
     }
@@ -158,6 +349,16 @@ public final class BookingDtos {
         private String reason;
         private String transactionReference;
         private Instant processedAt;
+        private BigDecimal proposedRefundAmount;
+        private BigDecimal proposedDeductionAmount;
+        private LocalDate settlementDate;
+        private String settlementTime;
+        private String settlementLocation;
+        private boolean ownerConfirmed;
+        private Instant ownerConfirmedAt;
+        private boolean borrowerConfirmed;
+        private Instant borrowerConfirmedAt;
+        private boolean disputed;
         private Instant createdAt;
 
         public Long getDepositId() { return depositId; }
@@ -184,6 +385,26 @@ public final class BookingDtos {
         public void setTransactionReference(String transactionReference) { this.transactionReference = transactionReference; }
         public Instant getProcessedAt() { return processedAt; }
         public void setProcessedAt(Instant processedAt) { this.processedAt = processedAt; }
+        public BigDecimal getProposedRefundAmount() { return proposedRefundAmount; }
+        public void setProposedRefundAmount(BigDecimal proposedRefundAmount) { this.proposedRefundAmount = proposedRefundAmount; }
+        public BigDecimal getProposedDeductionAmount() { return proposedDeductionAmount; }
+        public void setProposedDeductionAmount(BigDecimal proposedDeductionAmount) { this.proposedDeductionAmount = proposedDeductionAmount; }
+        public LocalDate getSettlementDate() { return settlementDate; }
+        public void setSettlementDate(LocalDate settlementDate) { this.settlementDate = settlementDate; }
+        public String getSettlementTime() { return settlementTime; }
+        public void setSettlementTime(String settlementTime) { this.settlementTime = settlementTime; }
+        public String getSettlementLocation() { return settlementLocation; }
+        public void setSettlementLocation(String settlementLocation) { this.settlementLocation = settlementLocation; }
+        public boolean isOwnerConfirmed() { return ownerConfirmed; }
+        public void setOwnerConfirmed(boolean ownerConfirmed) { this.ownerConfirmed = ownerConfirmed; }
+        public Instant getOwnerConfirmedAt() { return ownerConfirmedAt; }
+        public void setOwnerConfirmedAt(Instant ownerConfirmedAt) { this.ownerConfirmedAt = ownerConfirmedAt; }
+        public boolean isBorrowerConfirmed() { return borrowerConfirmed; }
+        public void setBorrowerConfirmed(boolean borrowerConfirmed) { this.borrowerConfirmed = borrowerConfirmed; }
+        public Instant getBorrowerConfirmedAt() { return borrowerConfirmedAt; }
+        public void setBorrowerConfirmedAt(Instant borrowerConfirmedAt) { this.borrowerConfirmedAt = borrowerConfirmedAt; }
+        public boolean isDisputed() { return disputed; }
+        public void setDisputed(boolean disputed) { this.disputed = disputed; }
         public Instant getCreatedAt() { return createdAt; }
         public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     }
@@ -211,6 +432,14 @@ public final class BookingDtos {
         private Long reportId;
         private String recordedByName;
         private String conditionNotes;
+        private String itemCondition;
+        private LocalDate eventDate;
+        private String eventTime;
+        private String eventLocation;
+        private boolean ownerConfirmed;
+        private Instant ownerConfirmedAt;
+        private boolean borrowerConfirmed;
+        private Instant borrowerConfirmedAt;
         private boolean damageFound;
         private BigDecimal deductionAmount;
         private String photoUrls;
@@ -222,6 +451,22 @@ public final class BookingDtos {
         public void setRecordedByName(String recordedByName) { this.recordedByName = recordedByName; }
         public String getConditionNotes() { return conditionNotes; }
         public void setConditionNotes(String conditionNotes) { this.conditionNotes = conditionNotes; }
+        public String getItemCondition() { return itemCondition; }
+        public void setItemCondition(String itemCondition) { this.itemCondition = itemCondition; }
+        public LocalDate getEventDate() { return eventDate; }
+        public void setEventDate(LocalDate eventDate) { this.eventDate = eventDate; }
+        public String getEventTime() { return eventTime; }
+        public void setEventTime(String eventTime) { this.eventTime = eventTime; }
+        public String getEventLocation() { return eventLocation; }
+        public void setEventLocation(String eventLocation) { this.eventLocation = eventLocation; }
+        public boolean isOwnerConfirmed() { return ownerConfirmed; }
+        public void setOwnerConfirmed(boolean ownerConfirmed) { this.ownerConfirmed = ownerConfirmed; }
+        public Instant getOwnerConfirmedAt() { return ownerConfirmedAt; }
+        public void setOwnerConfirmedAt(Instant ownerConfirmedAt) { this.ownerConfirmedAt = ownerConfirmedAt; }
+        public boolean isBorrowerConfirmed() { return borrowerConfirmed; }
+        public void setBorrowerConfirmed(boolean borrowerConfirmed) { this.borrowerConfirmed = borrowerConfirmed; }
+        public Instant getBorrowerConfirmedAt() { return borrowerConfirmedAt; }
+        public void setBorrowerConfirmedAt(Instant borrowerConfirmedAt) { this.borrowerConfirmedAt = borrowerConfirmedAt; }
         public boolean isDamageFound() { return damageFound; }
         public void setDamageFound(boolean damageFound) { this.damageFound = damageFound; }
         public BigDecimal getDeductionAmount() { return deductionAmount; }
@@ -259,6 +504,10 @@ public final class BookingDtos {
         private String borrowerMessage;
         private BookingStatus bookingStatus;
         private String pickupCode;
+        private LocalDate proposedReturnDate;
+        private String proposedReturnTime;
+        private String proposedReturnLocation;
+        private Instant returnRequestedAt;
         private PaymentTransactionDto payment;
         private DepositTransactionDto deposit;
         private ConditionReportDto pickupReport;
@@ -320,6 +569,14 @@ public final class BookingDtos {
         public void setBookingStatus(BookingStatus bookingStatus) { this.bookingStatus = bookingStatus; }
         public String getPickupCode() { return pickupCode; }
         public void setPickupCode(String pickupCode) { this.pickupCode = pickupCode; }
+        public LocalDate getProposedReturnDate() { return proposedReturnDate; }
+        public void setProposedReturnDate(LocalDate proposedReturnDate) { this.proposedReturnDate = proposedReturnDate; }
+        public String getProposedReturnTime() { return proposedReturnTime; }
+        public void setProposedReturnTime(String proposedReturnTime) { this.proposedReturnTime = proposedReturnTime; }
+        public String getProposedReturnLocation() { return proposedReturnLocation; }
+        public void setProposedReturnLocation(String proposedReturnLocation) { this.proposedReturnLocation = proposedReturnLocation; }
+        public Instant getReturnRequestedAt() { return returnRequestedAt; }
+        public void setReturnRequestedAt(Instant returnRequestedAt) { this.returnRequestedAt = returnRequestedAt; }
         public PaymentTransactionDto getPayment() { return payment; }
         public void setPayment(PaymentTransactionDto payment) { this.payment = payment; }
         public DepositTransactionDto getDeposit() { return deposit; }

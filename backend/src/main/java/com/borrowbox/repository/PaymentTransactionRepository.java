@@ -19,6 +19,8 @@ public interface PaymentTransactionRepository extends JpaRepository<PaymentTrans
             Long bookingId
     );
 
+    long countByPayeeUserIdAndPaymentStatus(Long payeeId, PaymentStatus status);
+
     Page<PaymentTransaction> findByPayerUserIdOrPayeeUserIdOrderByCreatedAtDesc(
             Long payerId,
             Long payeeId,

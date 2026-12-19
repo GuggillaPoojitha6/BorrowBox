@@ -24,19 +24,35 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         `;
       } else {
-        listEl.innerHTML = items.map((n) => `
-          <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;${n.read ? '' : 'background:var(--bg-secondary);border-color:var(--accent)'}">
-            <div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <strong>${window.utils.escapeHtml(n.title)}</strong>
-                ${n.read ? '<span class="badge badge-muted">Read</span>' : '<span class="badge badge-mint">Unread</span>'}
+        const isOwner = window.auth.getActiveRole() === 'OWNER';
+        const bookingHref = isOwner ? 'booking-requests.html' : 'my-bookings.html';
+        listEl.innerHTML = items.map((n) => {
+          let targetHref = bookingHref;
+          let targetLabel = 'Open Bookings';
+          if (n.notificationType === 'NEW_MESSAGE') {
+            targetHref = 'messages.html' + (n.referenceId ? '?conversationId=' + n.referenceId : '');
+            targetLabel = 'Open Chat';
+          } else if (n.notificationType === 'DISPUTE_UPDATE') {
+            targetHref = 'disputes.html';
+            targetLabel = 'View Disputes';
+          }
+          return `
+            <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;${n.read ? '' : 'background:var(--bg-secondary);border-color:var(--accent)'}">
+              <div style="flex:1;min-width:220px">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong>${window.utils.escapeHtml(n.title)}</strong>
+                  ${n.read ? '<span class="badge badge-muted">Read</span>' : '<span class="badge badge-mint">Unread</span>'}
+                </div>
+                <p style="margin:6px 0 4px;font-size:0.92rem">${window.utils.escapeHtml(n.message)}</p>
+                <span style="font-size:0.78rem;color:var(--text-secondary)">${window.utils.formatDateTime(n.createdAt)}</span>
               </div>
-              <p style="margin:6px 0 4px;font-size:0.92rem">${window.utils.escapeHtml(n.message)}</p>
-              <span style="font-size:0.78rem;color:var(--text-secondary)">${window.utils.formatDate(n.createdAt)}</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a href="${targetHref}" class="btn btn-mint btn-sm">${targetLabel}</a>
+                ${!n.read ? `<button type="button" class="btn btn-outline btn-sm" onclick="window.markNotifRead(${n.notificationId})">Mark read</button>` : ''}
+              </div>
             </div>
-            ${!n.read ? `<button type="button" class="btn btn-outline btn-sm" onclick="window.markNotifRead(${n.notificationId})">Mark read</button>` : ''}
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
       window.utils.renderIcons();
       window.navbar.loadNotificationsPreview();

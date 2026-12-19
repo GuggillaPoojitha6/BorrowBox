@@ -3,6 +3,7 @@ package com.borrowbox.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 import com.borrowbox.enums.DepositRefundStatus;
 
@@ -84,6 +85,36 @@ public class DepositTransaction {
 
     @Column(name = "processed_at")
     private Instant processedAt;
+
+    @Column(name = "proposed_refund_amount", precision = 10, scale = 2)
+    private BigDecimal proposedRefundAmount;
+
+    @Column(name = "proposed_deduction_amount", precision = 10, scale = 2)
+    private BigDecimal proposedDeductionAmount;
+
+    @Column(name = "settlement_date")
+    private LocalDate settlementDate;
+
+    @Column(name = "settlement_time", length = 20)
+    private String settlementTime;
+
+    @Column(name = "settlement_location", length = 300)
+    private String settlementLocation;
+
+    @Column(name = "owner_confirmed", nullable = false)
+    private boolean ownerConfirmed = false;
+
+    @Column(name = "owner_confirmed_at")
+    private Instant ownerConfirmedAt;
+
+    @Column(name = "borrower_confirmed", nullable = false)
+    private boolean borrowerConfirmed = false;
+
+    @Column(name = "borrower_confirmed_at")
+    private Instant borrowerConfirmedAt;
+
+    @Column(name = "is_disputed", nullable = false)
+    private boolean disputed = false;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
@@ -217,4 +248,34 @@ public class DepositTransaction {
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
+
+    public BigDecimal getProposedRefundAmount() { return proposedRefundAmount; }
+    public void setProposedRefundAmount(BigDecimal proposedRefundAmount) { this.proposedRefundAmount = proposedRefundAmount; }
+
+    public BigDecimal getProposedDeductionAmount() { return proposedDeductionAmount; }
+    public void setProposedDeductionAmount(BigDecimal proposedDeductionAmount) { this.proposedDeductionAmount = proposedDeductionAmount; }
+
+    public LocalDate getSettlementDate() { return settlementDate; }
+    public void setSettlementDate(LocalDate settlementDate) { this.settlementDate = settlementDate; }
+
+    public String getSettlementTime() { return settlementTime; }
+    public void setSettlementTime(String settlementTime) { this.settlementTime = settlementTime; }
+
+    public String getSettlementLocation() { return settlementLocation; }
+    public void setSettlementLocation(String settlementLocation) { this.settlementLocation = settlementLocation; }
+
+    public boolean isOwnerConfirmed() { return ownerConfirmed; }
+    public void setOwnerConfirmed(boolean ownerConfirmed) { this.ownerConfirmed = ownerConfirmed; }
+
+    public Instant getOwnerConfirmedAt() { return ownerConfirmedAt; }
+    public void setOwnerConfirmedAt(Instant ownerConfirmedAt) { this.ownerConfirmedAt = ownerConfirmedAt; }
+
+    public boolean isBorrowerConfirmed() { return borrowerConfirmed; }
+    public void setBorrowerConfirmed(boolean borrowerConfirmed) { this.borrowerConfirmed = borrowerConfirmed; }
+
+    public Instant getBorrowerConfirmedAt() { return borrowerConfirmedAt; }
+    public void setBorrowerConfirmedAt(Instant borrowerConfirmedAt) { this.borrowerConfirmedAt = borrowerConfirmedAt; }
+
+    public boolean isDisputed() { return disputed; }
+    public void setDisputed(boolean disputed) { this.disputed = disputed; }
 }

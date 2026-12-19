@@ -31,6 +31,7 @@ import com.borrowbox.entity.ProductImage;
 import com.borrowbox.entity.User;
 import com.borrowbox.enums.ApprovalStatus;
 import com.borrowbox.enums.BookingStatus;
+import com.borrowbox.enums.PaymentStatus;
 import com.borrowbox.enums.PricingPeriod;
 import com.borrowbox.enums.ProductCondition;
 import com.borrowbox.enums.ProductStatus;
@@ -43,6 +44,7 @@ import com.borrowbox.repository.CategoryRepository;
 import com.borrowbox.repository.DisputeRepository;
 import com.borrowbox.repository.FavouriteRepository;
 import com.borrowbox.repository.LocationRepository;
+import com.borrowbox.repository.PaymentTransactionRepository;
 import com.borrowbox.repository.ProductImageRepository;
 import com.borrowbox.repository.ProductRepository;
 import com.borrowbox.repository.UserRepository;
@@ -62,6 +64,7 @@ public class ProductService {
     private final AvailabilityRepository availabilityRepository;
     private final FavouriteRepository favouriteRepository;
     private final BookingRepository bookingRepository;
+    private final PaymentTransactionRepository paymentTransactionRepository;
     private final DisputeRepository disputeRepository;
     private final AvailabilityService availabilityService;
     private final FileStorageService fileStorageService;
@@ -77,6 +80,7 @@ public class ProductService {
             AvailabilityRepository availabilityRepository,
             FavouriteRepository favouriteRepository,
             BookingRepository bookingRepository,
+            PaymentTransactionRepository paymentTransactionRepository,
             DisputeRepository disputeRepository,
             AvailabilityService availabilityService,
             FileStorageService fileStorageService,
@@ -90,6 +94,7 @@ public class ProductService {
         this.availabilityRepository = availabilityRepository;
         this.favouriteRepository = favouriteRepository;
         this.bookingRepository = bookingRepository;
+        this.paymentTransactionRepository = paymentTransactionRepository;
         this.disputeRepository = disputeRepository;
         this.availabilityService = availabilityService;
         this.fileStorageService = fileStorageService;
@@ -450,8 +455,9 @@ public class ProductService {
         dto.setPausedListings(productRepository.countByOwnerUserIdAndStatus(ownerId, ProductStatus.PAUSED));
         dto.setDraftListings(productRepository.countByOwnerUserIdAndStatus(ownerId, ProductStatus.DRAFT));
         dto.setPendingBookingRequests(bookingRepository.countByOwnerUserIdAndBookingStatus(ownerId, BookingStatus.PENDING));
-        dto.setApprovedBookings(bookingRepository.countByOwnerUserIdAndBookingStatusIn(
-                ownerId, List.of(BookingStatus.APPROVED, BookingStatus.CONFIRMED)));
+        dto.setApprovedBookings(bookingRepository.countByOwnerUserIdAndBookingStatus(ownerId, BookingStatus.APPROVED));
+        dto.setExchangeReportsAwaitingAck(paymentTransactionRepository.countByPayeeUserIdAndPaymentStatus(ownerId, PaymentStatus.BORROWER_REPORTED));
+        dto.setConfirmedBookings(bookingRepository.countByOwnerUserIdAndBookingStatus(ownerId, BookingStatus.CONFIRMED));
         dto.setActiveRentals(bookingRepository.countByOwnerUserIdAndBookingStatus(ownerId, BookingStatus.ACTIVE));
         dto.setPendingReturns(bookingRepository.countByOwnerUserIdAndBookingStatus(ownerId, BookingStatus.RETURN_REQUESTED));
         dto.setCompletedRentals(bookingRepository.countByOwnerUserIdAndBookingStatus(ownerId, BookingStatus.COMPLETED));

@@ -3,6 +3,7 @@ package com.borrowbox.service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -406,6 +407,25 @@ public class BookingService {
         payment.setPaymentStatus(PaymentStatus.BORROWER_REPORTED);
         payment.setSimulated(false);
 
+        Instant now = Instant.now();
+        User reporter = userRepository.findById(borrowerId).orElse(booking.getBorrower());
+        BigDecimal reportedAmount = (request != null && request.getAmountReported() != null)
+                ? request.getAmountReported()
+                : booking.getTotalAmount();
+        if (reportedAmount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BadRequestException("Reported exchange amount cannot be negative");
+        }
+
+        payment.setAmountReported(reportedAmount);
+        payment.setExchangeDate(request != null && request.getExchangeDate() != null ? request.getExchangeDate() : LocalDate.now());
+        payment.setExchangeTime(request != null ? trimOrNull(request.getExchangeTime()) : null);
+        payment.setExchangeLocation(request != null ? trimOrNull(request.getExchangeLocation()) : null);
+        payment.setExchangeType(request != null && trimOrNull(request.getExchangeType()) != null
+                ? trimOrNull(request.getExchangeType())
+                : "MANUAL_MEETUP");
+        payment.setReportedBy(reporter);
+        payment.setReportedAt(now);
+
         payment.setNotes(
                 request != null
                         && request.getNotes() != null
@@ -415,6 +435,16 @@ public class BookingService {
         );
 
         paymentRepository.save(payment);
+
+        recordHistory(
+                booking,
+                BookingStatus.APPROVED,
+                BookingStatus.APPROVED,
+                reporter,
+                "Borrower reported manual exchange of ₹" + reportedAmount
+                        + (payment.getExchangeLocation() != null ? " at " + payment.getExchangeLocation() : "")
+                        + ". Awaiting owner verification."
+        );
 
         notificationService.createNotification(
                 booking.getOwner(),
@@ -437,6 +467,13 @@ public class BookingService {
      */
     @Transactional
     public BookingDtos.BookingDto acknowledgeManualExchange(Long bookingId) {
+        return acknowledgeManualExchange(bookingId, null);
+    }
+
+    @Transactional
+    public BookingDtos.BookingDto acknowledgeManualExchange(
+            Long bookingId,
+            BookingDtos.AcknowledgeExchangeRequest request) {
 
         Long ownerId = SecurityUtils.getCurrentUserId();
 
@@ -467,13 +504,34 @@ public class BookingService {
             );
         }
 
+        Instant now = Instant.now();
+        BigDecimal confirmedAmount = (request != null && request.getConfirmedAmount() != null)
+                ? request.getConfirmedAmount()
+                : (payment.getAmountReported() != null ? payment.getAmountReported() : booking.getTotalAmount());
+        if (confirmedAmount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BadRequestException("Confirmed amount cannot be negative");
+        }
+
+        String ackNotes = (request != null && trimOrNull(request.getNotes()) != null)
+                ? trimOrNull(request.getNotes())
+                : "Owner verified receipt of manual exchange of ₹" + confirmedAmount + ".";
+
         payment.setPaymentStatus(PaymentStatus.CONFIRMED);
         payment.setPaymentMethod("MANUAL");
         payment.setSimulated(false);
+        payment.setConfirmedAmount(confirmedAmount);
+        payment.setOwnerAcknowledgementNotes(ackNotes);
+        payment.setAcknowledgedBy(booking.getOwner());
+        payment.setAcknowledgedAt(now);
+        if (request != null && trimOrNull(request.getExchangeReference()) != null) {
+            payment.setTransactionReference(trimOrNull(request.getExchangeReference()));
+        }
         payment.setNotes(
-                "Borrower reported the manual exchange and owner acknowledged receipt. This is a manual ledger record, not a verified electronic transfer."
+                "Borrower reported ₹" + (payment.getAmountReported() != null ? payment.getAmountReported() : confirmedAmount)
+                        + " and owner acknowledged ₹" + confirmedAmount
+                        + ". Manual ledger record verified by both parties."
         );
-        payment.setTransactionDate(Instant.now());
+        payment.setTransactionDate(now);
 
         paymentRepository.save(payment);
 
@@ -490,6 +548,8 @@ public class BookingService {
             deposit.setDepositAmount(booking.getSecurityDeposit());
             deposit.setDeductedAmount(BigDecimal.ZERO);
             deposit.setRefundedAmount(BigDecimal.ZERO);
+            deposit.setProposedDeductionAmount(BigDecimal.ZERO);
+            deposit.setProposedRefundAmount(booking.getSecurityDeposit());
             deposit.setRefundStatus(DepositRefundStatus.HELD);
             deposit.setReason(
                     "Manual deposit exchange acknowledged by both parties. Deposit is recorded as held in the ledger."
@@ -514,13 +574,13 @@ public class BookingService {
                 BookingStatus.APPROVED,
                 BookingStatus.CONFIRMED,
                 booking.getOwner(),
-                "Both parties acknowledged the manual exchange. Pickup is now permitted."
+                "Owner acknowledged receipt of ₹" + confirmedAmount + ". Pickup is now permitted."
         );
 
         notificationService.createNotification(
                 booking.getBorrower(),
                 "Booking Confirmed",
-                "The owner acknowledged the manual exchange for booking #"
+                "The owner acknowledged receipt for booking #"
                         + bookingId
                         + ". You can now proceed with pickup handover.",
                 NotificationType.BOOKING_CONFIRMED,
@@ -558,6 +618,13 @@ public class BookingService {
             );
         }
 
+        if (trimOrNull(request.getPickupCode()) != null
+                && booking.getPickupCode() != null
+                && !booking.getPickupCode().equalsIgnoreCase(request.getPickupCode().trim())) {
+            throw new BadRequestException("Invalid pickup handover verification code");
+        }
+
+        Instant now = Instant.now();
         PickupConditionReport report =
                 pickupReportRepository.findByBookingBookingId(bookingId)
                         .orElse(new PickupConditionReport());
@@ -566,6 +633,11 @@ public class BookingService {
         report.setRecordedBy(booking.getOwner());
         report.setConditionNotes(request.getConditionNotes().trim());
         report.setPhotoUrls(trimOrNull(request.getPhotoUrls()));
+        report.setPickupDate(request.getPickupDate() != null ? request.getPickupDate() : LocalDate.now());
+        report.setPickupTime(trimOrNull(request.getPickupTime()));
+        report.setMeetingLocation(trimOrNull(request.getMeetingLocation()));
+        report.setOwnerConfirmed(true);
+        report.setOwnerConfirmedAt(now);
         report.setHandoverVerified(true);
 
         pickupReportRepository.save(report);
@@ -579,7 +651,9 @@ public class BookingService {
                 BookingStatus.CONFIRMED,
                 BookingStatus.ACTIVE,
                 booking.getOwner(),
-                "Pickup handover verified with condition report. Rental is now ACTIVE."
+                "Pickup handover verified"
+                        + (report.getMeetingLocation() != null ? " at " + report.getMeetingLocation() : "")
+                        + ". Rental is now ACTIVE."
         );
 
         notificationService.createNotification(
@@ -593,6 +667,87 @@ public class BookingService {
         );
 
         return dtoMapper.toBookingDto(saved, ownerId);
+    }
+
+    @Transactional
+    public BookingDtos.BookingDto confirmPickup(
+            Long bookingId,
+            BookingDtos.ConfirmPickupRequest request) {
+
+        Long userId = SecurityUtils.getCurrentUserId();
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+
+        boolean isBorrower = booking.getBorrower().getUserId().equals(userId);
+        boolean isOwner = booking.getOwner().getUserId().equals(userId);
+        if (!isBorrower && !isOwner) {
+            throw new ForbiddenException("Only booking participants can confirm pickup");
+        }
+
+        if (booking.getBookingStatus() != BookingStatus.CONFIRMED
+                && booking.getBookingStatus() != BookingStatus.ACTIVE) {
+            throw new BadRequestException("Pickup confirmation is only permitted after booking is CONFIRMED");
+        }
+
+        if (request != null && trimOrNull(request.getPickupCode()) != null
+                && booking.getPickupCode() != null
+                && !booking.getPickupCode().equalsIgnoreCase(request.getPickupCode().trim())) {
+            throw new BadRequestException("Invalid pickup handover verification code");
+        }
+
+        Instant now = Instant.now();
+        PickupConditionReport report = pickupReportRepository.findByBookingBookingId(bookingId)
+                .orElse(new PickupConditionReport());
+        if (report.getReportId() == null) {
+            report.setBooking(booking);
+            report.setRecordedBy(isOwner ? booking.getOwner() : booking.getBorrower());
+            String initialNotes = (request != null && trimOrNull(request.getNotes()) != null)
+                    ? trimOrNull(request.getNotes())
+                    : "Physical pickup handover confirmed by participant.";
+            report.setConditionNotes(initialNotes);
+        }
+
+        if (request != null) {
+            if (request.getPickupDate() != null) report.setPickupDate(request.getPickupDate());
+            if (trimOrNull(request.getPickupTime()) != null) report.setPickupTime(trimOrNull(request.getPickupTime()));
+            if (trimOrNull(request.getMeetingLocation()) != null) report.setMeetingLocation(trimOrNull(request.getMeetingLocation()));
+        }
+
+        if (isBorrower) {
+            report.setBorrowerConfirmed(true);
+            report.setBorrowerConfirmedAt(now);
+        } else {
+            report.setOwnerConfirmed(true);
+            report.setOwnerConfirmedAt(now);
+            report.setHandoverVerified(true);
+        }
+
+        pickupReportRepository.save(report);
+
+        if (report.isOwnerConfirmed() && booking.getBookingStatus() == BookingStatus.CONFIRMED) {
+            booking.setBookingStatus(BookingStatus.ACTIVE);
+            bookingRepository.save(booking);
+        }
+
+        User actor = isOwner ? booking.getOwner() : booking.getBorrower();
+        User target = isOwner ? booking.getBorrower() : booking.getOwner();
+        recordHistory(
+                booking,
+                booking.getBookingStatus(),
+                booking.getBookingStatus(),
+                actor,
+                (isBorrower ? "Borrower" : "Owner") + " confirmed physical pickup handover details."
+        );
+
+        notificationService.createNotification(
+                target,
+                "Pickup Confirmed",
+                actor.getFullName() + " confirmed pickup handover for \"" + booking.getProduct().getTitle() + "\".",
+                NotificationType.BOOKING_ACTIVE,
+                bookingId
+        );
+
+        return dtoMapper.toBookingDto(booking, userId);
     }
 
     @Transactional
@@ -617,7 +772,14 @@ public class BookingService {
             );
         }
 
+        Instant now = Instant.now();
         booking.setBookingStatus(BookingStatus.RETURN_REQUESTED);
+        booking.setReturnRequestedAt(now);
+        if (request != null) {
+            booking.setProposedReturnDate(request.getProposedReturnDate());
+            booking.setProposedReturnTime(trimOrNull(request.getProposedReturnTime()));
+            booking.setProposedReturnLocation(trimOrNull(request.getProposedReturnLocation()));
+        }
 
         Booking saved = bookingRepository.save(booking);
 
@@ -699,6 +861,7 @@ public class BookingService {
             );
         }
 
+        Instant now = Instant.now();
         ReturnConditionReport report =
                 returnReportRepository.findByBookingBookingId(bookingId)
                         .orElse(new ReturnConditionReport());
@@ -706,9 +869,15 @@ public class BookingService {
         report.setBooking(booking);
         report.setVerifiedBy(booking.getOwner());
         report.setConditionNotes(request.getConditionNotes().trim());
+        report.setItemCondition(trimOrNull(request.getItemCondition()) != null ? trimOrNull(request.getItemCondition()) : "GOOD");
+        report.setReturnDate(request.getReturnDate() != null ? request.getReturnDate() : LocalDate.now());
+        report.setReturnTime(trimOrNull(request.getReturnTime()));
+        report.setReturnLocation(trimOrNull(request.getReturnLocation()));
         report.setDamageFound(request.isDamageFound());
         report.setDeductionAmount(deduction);
         report.setPhotoUrls(trimOrNull(request.getPhotoUrls()));
+        report.setOwnerConfirmed(true);
+        report.setOwnerConfirmedAt(now);
 
         returnReportRepository.save(report);
 
@@ -729,28 +898,22 @@ public class BookingService {
                         : "No damage reported.")
         );
 
-        /*
-         * Do not mark a refund or deduction as completed here.
-         * The owner inspection only records a proposed settlement.
-         * No money is transferred by BorrowBox.
-         */
         DepositTransaction deposit = depositRepository
                 .findFirstByBookingBookingIdOrderByCreatedAtDesc(bookingId)
                 .orElse(null);
 
         if (deposit != null) {
             deposit.setRefundStatus(DepositRefundStatus.REFUND_PENDING);
+            deposit.setProposedDeductionAmount(deduction);
+            deposit.setProposedRefundAmount(depositAmount.subtract(deduction).max(BigDecimal.ZERO));
 
             deposit.setReason(
                     request.isDamageFound()
                             ? "Return inspected. Owner proposed a deduction of ₹"
                                     + deduction
-                                    + ". Manual settlement is still pending."
-                            : "Return inspected. Manual deposit refund is pending."
+                                    + ". Manual settlement confirmation from both parties is pending."
+                            : "Return inspected. Manual deposit refund settlement is pending confirmation from both parties."
             );
-
-            // Actual deductedAmount and refundedAmount remain unchanged.
-            // They must not imply that money has already moved.
 
             depositRepository.save(deposit);
         }
@@ -765,12 +928,176 @@ public class BookingService {
                         ? "The owner proposed a deduction of ₹"
                                 + deduction + ". "
                         : "No damage was reported. ")
-                        + "Manual deposit settlement is still pending.",
-                NotificationType.BOOKING_COMPLETED,
+                        + "Please confirm manual deposit settlement once settled.",
+                NotificationType.RETURN_VERIFIED,
                 saved.getBookingId()
         );
 
         return dtoMapper.toBookingDto(saved, ownerId);
+    }
+
+    @Transactional
+    public BookingDtos.BookingDto confirmReturnByBorrower(Long bookingId) {
+        Long borrowerId = SecurityUtils.getCurrentUserId();
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+        if (!booking.getBorrower().getUserId().equals(borrowerId)) {
+            throw new ForbiddenException("Only the borrower can confirm the return inspection");
+        }
+        if (booking.getBookingStatus() != BookingStatus.RETURNED) {
+            throw new BadRequestException("Return confirmation is available after owner return inspection");
+        }
+        ReturnConditionReport report = returnReportRepository.findByBookingBookingId(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Return inspection report not found"));
+        report.setBorrowerConfirmed(true);
+        report.setBorrowerConfirmedAt(Instant.now());
+        returnReportRepository.save(report);
+
+        recordHistory(booking, BookingStatus.RETURNED, BookingStatus.RETURNED, booking.getBorrower(),
+                "Borrower acknowledged the return inspection record.");
+        return dtoMapper.toBookingDto(booking, borrowerId);
+    }
+
+    @Transactional
+    public BookingDtos.BookingDto settleDeposit(
+            Long bookingId,
+            BookingDtos.SettleDepositRequest request) {
+
+        Long userId = SecurityUtils.getCurrentUserId();
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Booking not found"));
+
+        boolean isOwner = booking.getOwner().getUserId().equals(userId);
+        boolean isBorrower = booking.getBorrower().getUserId().equals(userId);
+        if (!isOwner && !isBorrower) {
+            throw new ForbiddenException("Only booking participants can confirm deposit settlement");
+        }
+
+        if (booking.getBookingStatus() != BookingStatus.RETURNED) {
+            throw new BadRequestException("Deposit settlement is available only after return inspection (RETURNED)");
+        }
+
+        DepositTransaction deposit = depositRepository
+                .findFirstByBookingBookingIdOrderByCreatedAtDesc(bookingId)
+                .orElseThrow(() -> new ResourceNotFoundException("Deposit ledger record not found"));
+
+        Instant now = Instant.now();
+        String outcome = request != null && trimOrNull(request.getSettlementOutcome()) != null
+                ? trimOrNull(request.getSettlementOutcome()).toUpperCase()
+                : "FULL_REFUND";
+
+        if ("DISPUTED".equals(outcome)) {
+            deposit.setDisputed(true);
+            deposit.setReason(request != null && trimOrNull(request.getReason()) != null
+                    ? trimOrNull(request.getReason())
+                    : "Deposit settlement disputed during return settlement.");
+            depositRepository.save(deposit);
+
+            booking.setBookingStatus(BookingStatus.DISPUTED);
+            bookingRepository.save(booking);
+
+            User actor = isOwner ? booking.getOwner() : booking.getBorrower();
+            User target = isOwner ? booking.getBorrower() : booking.getOwner();
+            recordHistory(booking, BookingStatus.RETURNED, BookingStatus.DISPUTED, actor,
+                    "Deposit settlement marked DISPUTED: " + deposit.getReason());
+            notificationService.createNotification(
+                    target,
+                    "Deposit Settlement Disputed",
+                    actor.getFullName() + " marked the security deposit settlement for booking #" + bookingId + " as disputed.",
+                    NotificationType.DISPUTE_UPDATE,
+                    bookingId
+            );
+            return dtoMapper.toBookingDto(booking, userId);
+        }
+
+        BigDecimal totalDeposit = deposit.getDepositAmount() != null ? deposit.getDepositAmount() : BigDecimal.ZERO;
+        BigDecimal requestedDeduction = deposit.getProposedDeductionAmount() != null ? deposit.getProposedDeductionAmount() : BigDecimal.ZERO;
+        if (request != null && request.getDeductionAmount() != null) {
+            requestedDeduction = request.getDeductionAmount();
+        } else if (request != null && request.getRefundAmount() != null) {
+            requestedDeduction = totalDeposit.subtract(request.getRefundAmount());
+        } else if ("FULL_REFUND".equals(outcome) && request != null && request.getSettlementOutcome() != null) {
+            requestedDeduction = BigDecimal.ZERO;
+        }
+
+        if (requestedDeduction.compareTo(BigDecimal.ZERO) < 0 || requestedDeduction.compareTo(totalDeposit) > 0) {
+            throw new BadRequestException("Deduction must be between ₹0 and ₹" + totalDeposit);
+        }
+        BigDecimal requestedRefund = totalDeposit.subtract(requestedDeduction).max(BigDecimal.ZERO);
+        if (request != null && request.getRefundAmount() != null
+                && request.getRefundAmount().compareTo(requestedRefund) != 0
+                && request.getDeductionAmount() != null) {
+            throw new BadRequestException("Refund amount plus deduction must equal security deposit ₹" + totalDeposit);
+        }
+
+        if ((deposit.isOwnerConfirmed() || deposit.isBorrowerConfirmed())
+                && deposit.getProposedDeductionAmount() != null
+                && deposit.getProposedDeductionAmount().compareTo(requestedDeduction) != 0
+                && ((isOwner && deposit.isBorrowerConfirmed()) || (isBorrower && deposit.isOwnerConfirmed()))) {
+            throw new ConflictException(
+                    "Settlement figures do not match the counterparty's proposed deduction of ₹"
+                            + deposit.getProposedDeductionAmount() + ". Please align or mark as DISPUTED."
+            );
+        }
+
+        deposit.setProposedDeductionAmount(requestedDeduction);
+        deposit.setProposedRefundAmount(requestedRefund);
+        deposit.setDisputed(false);
+        if (request != null) {
+            if (request.getSettlementDate() != null) deposit.setSettlementDate(request.getSettlementDate());
+            else if (deposit.getSettlementDate() == null) deposit.setSettlementDate(LocalDate.now());
+            if (trimOrNull(request.getSettlementTime()) != null) deposit.setSettlementTime(trimOrNull(request.getSettlementTime()));
+            if (trimOrNull(request.getSettlementLocation()) != null) deposit.setSettlementLocation(trimOrNull(request.getSettlementLocation()));
+            if (trimOrNull(request.getReason()) != null) deposit.setReason(trimOrNull(request.getReason()));
+        } else if (deposit.getSettlementDate() == null) {
+            deposit.setSettlementDate(LocalDate.now());
+        }
+
+        if (isOwner) {
+            deposit.setOwnerConfirmed(true);
+            deposit.setOwnerConfirmedAt(now);
+        } else {
+            deposit.setBorrowerConfirmed(true);
+            deposit.setBorrowerConfirmedAt(now);
+        }
+
+        if (deposit.isOwnerConfirmed() && deposit.isBorrowerConfirmed()) {
+            deposit.setDeductedAmount(requestedDeduction);
+            deposit.setRefundedAmount(requestedRefund);
+            deposit.setProcessedAt(now);
+            if (requestedDeduction.compareTo(BigDecimal.ZERO) == 0) {
+                deposit.setRefundStatus(DepositRefundStatus.REFUNDED);
+            } else if (requestedRefund.compareTo(BigDecimal.ZERO) == 0) {
+                deposit.setRefundStatus(DepositRefundStatus.FORFEITED);
+            } else {
+                deposit.setRefundStatus(DepositRefundStatus.PARTIAL_DEDUCTED);
+            }
+            if (trimOrNull(deposit.getReason()) == null) {
+                deposit.setReason("Both parties confirmed manual deposit settlement (Refunded ₹"
+                        + requestedRefund + ", Deducted ₹" + requestedDeduction + ").");
+            }
+        }
+
+        depositRepository.save(deposit);
+
+        User actor = isOwner ? booking.getOwner() : booking.getBorrower();
+        User target = isOwner ? booking.getBorrower() : booking.getOwner();
+        recordHistory(booking, BookingStatus.RETURNED, BookingStatus.RETURNED, actor,
+                (isOwner ? "Owner" : "Borrower") + " confirmed manual deposit settlement (Refund ₹"
+                        + requestedRefund + ", Deduction ₹" + requestedDeduction + ").");
+
+        notificationService.createNotification(
+                target,
+                deposit.isOwnerConfirmed() && deposit.isBorrowerConfirmed()
+                        ? "Deposit Settlement Confirmed"
+                        : "Deposit Settlement Awaiting Your Confirmation",
+                actor.getFullName() + " confirmed manual deposit settlement for booking #" + bookingId
+                        + " (Refund ₹" + requestedRefund + ", Deduction ₹" + requestedDeduction + ").",
+                NotificationType.DEPOSIT_REFUNDED,
+                bookingId
+        );
+
+        return dtoMapper.toBookingDto(booking, userId);
     }
 
     @Transactional
@@ -916,11 +1243,23 @@ public class BookingService {
             );
         }
 
-        /*
-         * Completing a booking does not automatically refund the deposit.
-         * The deposit remains in its current ledger state until a separate
-         * manual settlement confirmation workflow is implemented.
-         */
+        DepositTransaction deposit = depositRepository
+                .findFirstByBookingBookingIdOrderByCreatedAtDesc(bookingId)
+                .orElse(null);
+
+        if (deposit != null
+                && deposit.getDepositAmount() != null
+                && deposit.getDepositAmount().compareTo(BigDecimal.ZERO) > 0) {
+            boolean bothConfirmed = deposit.isOwnerConfirmed() && deposit.isBorrowerConfirmed();
+            boolean settledState = deposit.getRefundStatus() == DepositRefundStatus.REFUNDED
+                    || deposit.getRefundStatus() == DepositRefundStatus.PARTIAL_DEDUCTED
+                    || deposit.getRefundStatus() == DepositRefundStatus.FORFEITED;
+            if (!bothConfirmed || !settledState) {
+                throw new BadRequestException(
+                        "Both borrower and owner must confirm manual security deposit settlement before completing the rental"
+                );
+            }
+        }
 
         booking.setBookingStatus(BookingStatus.COMPLETED);
 
@@ -931,7 +1270,7 @@ public class BookingService {
                 BookingStatus.RETURNED,
                 BookingStatus.COMPLETED,
                 booking.getOwner(),
-                "Rental marked completed after return inspection. Manual deposit settlement remains separate."
+                "Rental completed after return inspection and manual deposit settlement confirmations."
         );
 
         notificationService.createNotification(

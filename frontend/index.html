@@ -3,39 +3,334 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BorrowBox — Share. Rent. Save.</title>
+  <title>BorrowBox — Borrow What You Need. Share What You Own.</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/responsive.css">
   <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/auth.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-  <div class="spinner-wrap" style="min-height:100vh">
-    <div class="spinner"></div>
-    <span>Loading BorrowBox...</span>
-  </div>
-  <script>
-    (function () {
-      if (!window.auth.isLoggedIn()) {
-        window.location.replace('pages/login.html');
-        return;
-      }
-      if (window.auth.isAdmin()) {
-        window.location.replace('pages/admin-dashboard.html');
-        return;
-      }
-      const user = window.auth.getUser();
-      const savedRole = localStorage.getItem('bb_active_role') || (user && user.preferredRole);
-      if (savedRole === 'OWNER') {
-        window.location.replace('pages/owner-dashboard.html');
-        return;
-      }
-      if (savedRole === 'BORROWER') {
-        window.location.replace('pages/home.html');
-        return;
-      }
-      window.location.replace('pages/role-select.html');
-    })();
-  </script>
+  <!-- Landing Navigation (Brand Introduction Only — No Product Listings) -->
+  <header class="navbar" id="landing-navbar">
+    <div class="container">
+      <div class="navbar-row-1">
+        <a href="index.html" class="brand">
+          <span class="brand-mark"><i data-lucide="package" style="width:20px;height:20px"></i></span>
+          <span>BorrowBox</span>
+        </a>
+
+        <nav class="nav-links" id="landing-nav-links" aria-label="Landing Navigation">
+          <a href="#how-it-works" class="nav-link">How It Works</a>
+          <a href="#landing-categories" class="nav-link">Categories</a>
+          <a href="#about-borrowbox" class="nav-link">About</a>
+        </nav>
+
+        <div class="nav-actions" id="landing-auth-actions">
+          <button type="button" class="theme-switch-pill" data-theme-toggle title="Switch Theme" aria-label="Switch Theme">
+            <i data-lucide="sun" style="width:16px;height:16px"></i><span class="theme-switch-label">Bright Mode</span>
+          </button>
+          <a href="pages/login.html" class="btn btn-outline btn-sm btn-pill" id="landing-login-btn">Login</a>
+          <a href="pages/register.html" class="btn btn-primary btn-sm btn-pill" id="landing-register-btn">Get Started</a>
+          <button type="button" class="icon-btn mobile-menu-toggle" id="landing-mobile-btn" aria-label="Toggle Menu">
+            <i data-lucide="menu" style="width:18px;height:18px"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="mobile-nav-drawer" id="landing-mobile-drawer">
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#landing-categories" class="nav-link">Categories</a>
+        <a href="#about-borrowbox" class="nav-link">About</a>
+        <div id="landing-mobile-auth" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">
+          <a href="pages/login.html" class="btn btn-outline btn-sm btn-pill">Login</a>
+          <a href="pages/register.html" class="btn btn-primary btn-sm btn-pill">Get Started</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Brand Hero Section (No Product Listings or Product Cards) -->
+  <section class="hero-landing">
+    <div class="auth-bg-layer" aria-hidden="true">
+      <div class="organic-blob float-slow" data-parallax="10" style="width:380px;height:380px;top:-150px;right:-110px;"></div>
+      <div class="organic-blob-soft float-delayed" data-parallax="-10" style="width:260px;height:260px;bottom:-110px;left:-70px;"></div>
+      <img src="assets/images/items/dslr-camera.svg" alt="" class="bg-floating-product speed-a" data-parallax="14" style="width:90px;top:18px;left:2%;opacity:0.14;">
+      <img src="assets/images/items/headphones.svg" alt="" class="bg-floating-product speed-b" data-parallax="-12" style="width:90px;bottom:14px;right:2%;opacity:0.14;">
+    </div>
+
+    <div class="container">
+      <div class="hero-top-grid" style="margin-bottom:0">
+        <div class="hero-copy-block">
+          <div class="hero-eyebrow">
+            <i data-lucide="sparkles" style="width:14px;height:14px"></i>
+            Peer-to-Peer Rental Marketplace
+          </div>
+          <h1 class="hero-headline">
+            Borrow What You Need. <span>Share What You Own.</span>
+          </h1>
+          <p class="hero-subcopy">
+            BorrowBox connects local borrowers and equipment owners directly. Rent practical gear instead of buying for one-time projects, and earn from tools or electronics sitting unused &mdash; with transparent, manual in-person handovers.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a href="pages/register.html" class="btn btn-primary btn-pill btn-lg" id="hero-cta-primary">
+              Get Started <i data-lucide="arrow-right" style="width:17px;height:17px"></i>
+            </a>
+            <a href="pages/login.html" class="btn btn-outline btn-pill btn-lg" id="hero-cta-login">
+              Login
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual-card">
+          <img src="assets/images/illustrations/hero-marketplace.svg" alt="BorrowBox peer-to-peer equipment sharing illustration">
+          <div class="hero-visual-caption">
+            <span><strong style="color:var(--text-navy)">In-Person Local Handovers</strong> &bull; Manual Exchange Only</span>
+            <span class="badge badge-mint">One Account &bull; Two Roles</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="main-content" style="padding-top:0">
+    <!-- 1. About BorrowBox -->
+    <section class="section-block landing-section reveal" id="about-borrowbox">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="badge badge-mint">About BorrowBox</span>
+            <h2 class="section-title" style="margin-top:6px">A Community First Approach to Everyday Utility</h2>
+            <p class="section-subtitle" style="max-width:720px">
+              Most power tools, DSLR cameras, projectors, and outdoor equipment sit idle 90% of the time. BorrowBox enables one verified account to switch seamlessly between Borrower and Owner roles while keeping scheduling, handovers, and security deposit records structured and auditable.
+            </p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-size:1.05rem">Dual-Role Flexibility</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.89rem">Every member chooses Borrower or Owner after sign-in and switches anytime from their Profile dropdown.</p>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-size:1.05rem">Zero Gateway Markups</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.89rem">Rentals and refundable security deposits are settled directly between members in person without third-party payment gateways.</p>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 6px;font-size:1.05rem">Privacy &amp; Accountability</h3>
+            <p style="margin:0;color:var(--text-secondary);font-size:0.89rem">Exact pickup addresses stay private until approval, and both parties verify money exchange, pickup, return condition, and deposit settlement.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. How BorrowBox Works -->
+    <section class="section-block landing-section reveal" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="badge badge-mint">10-Stage Structured Flow</span>
+            <h2 class="section-title" style="margin-top:6px">How BorrowBox Works</h2>
+            <p class="section-subtitle">Transparent lifecycle from booking request to return inspection and deposit settlement</p>
+          </div>
+        </div>
+        <div class="grid-4">
+          <article class="card landing-step-card">
+            <span class="landing-step-num">01</span>
+            <h3>Request Dates</h3>
+            <p>Sign in, explore categories in your city, check calendar availability, and submit a booking request.</p>
+          </article>
+          <article class="card landing-step-card">
+            <span class="landing-step-num">02</span>
+            <h3>Owner Approval</h3>
+            <p>The owner reviews dates and approves the request, unlocking pickup coordinates and a verification code.</p>
+          </article>
+          <article class="card landing-step-card">
+            <span class="landing-step-num">03</span>
+            <h3>Manual Exchange &amp; Pickup</h3>
+            <p>Meet in person, settle directly, both parties confirm money receipt, and log pickup condition to start rental.</p>
+          </article>
+          <article class="card landing-step-card">
+            <span class="landing-step-num">04</span>
+            <h3>Return &amp; Deposit Ledger</h3>
+            <p>Inspect item condition on return and confirm manual security deposit settlement together before completion.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Rental Category Overview (Category Names & Illustrations ONLY — No Product Cards) -->
+    <section class="section-block landing-section reveal" id="landing-categories">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Rental Category Overview</h2>
+            <p class="section-subtitle">Prioritized around practical tools, cameras, electronics, and equipment &mdash; browse full inventory after signing in</p>
+          </div>
+          <a href="pages/home.html" class="btn btn-outline btn-sm btn-pill">Open Explore Marketplace</a>
+        </div>
+        <div class="landing-cat-grid" id="landing-categories-grid"></div>
+      </div>
+    </section>
+
+    <!-- 4 & 5. Benefits for Borrowers and Owners -->
+    <section class="section-block landing-section reveal" id="why-borrowbox">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="badge badge-mint">Built for Both Sides</span>
+            <h2 class="section-title" style="margin-top:6px">Benefits for Borrowers &amp; Owners</h2>
+            <p class="section-subtitle">Dedicated Borrower and Owner workspaces tailored to your active role</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <article class="card landing-benefit-card">
+            <img src="assets/images/roles/borrower-card.svg" alt="Borrower gear overview" class="landing-benefit-img">
+            <span class="badge badge-mint" style="align-self:flex-start;margin-top:14px">Benefits for Borrowers</span>
+            <h3 style="margin:8px 0 6px">Access Quality Gear Without Buying</h3>
+            <ul class="role-compare-list">
+              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent)"></i> Affordable daily &amp; weekly rates with clear deposit terms</li>
+              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent)"></i> Server-verified availability calendars prevent date clashes</li>
+              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent)"></i> Inspect items physically and confirm handover together</li>
+            </ul>
+          </article>
+
+          <article class="card landing-benefit-card">
+            <img src="assets/images/roles/owner-card.svg" alt="Owner gear overview" class="landing-benefit-img">
+            <span class="badge badge-dark" style="align-self:flex-start;margin-top:14px">Benefits for Owners</span>
+            <h3 style="margin:8px 0 6px">Share Idle Equipment on Your Terms</h3>
+            <ul class="role-compare-list">
+              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent)"></i> Approve or decline every request &amp; manage blocked dates</li>
+              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent)"></i> Verify manual money receipt before handover is permitted</li>
+              <li><i data-lucide="check" style="width:15px;height:15px;color:var(--accent)"></i> Record pickup/return condition and security deposit settlement</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 & 7. Trust and Safety + Manual Exchange Explanation -->
+    <section class="section-block landing-section reveal" id="trust-and-exchange">
+      <div class="container">
+        <div class="grid-2">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <span class="stat-icon" style="width:42px;height:42px"><i data-lucide="shield-check" style="width:20px;height:20px"></i></span>
+              <h3 style="margin:0">Trust, Safety &amp; Location Privacy</h3>
+            </div>
+            <p style="color:var(--text-secondary);font-size:0.93rem;margin:0 0 12px">
+              Public browsing reveals only general city and area. Private pickup addresses, mobile contacts, and exact map pins unlock strictly for authorized participants after booking approval, backed by overlap locks and dispute resolution.
+            </p>
+            <div class="card-muted" style="font-size:0.84rem">
+              Server timestamps log every request, approval, exchange, pickup, return, and deposit confirmation.
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <span class="stat-icon" style="width:42px;height:42px"><i data-lucide="handshake" style="width:20px;height:20px"></i></span>
+              <h3 style="margin:0">Manual Exchange &amp; Deposit Ledger</h3>
+            </div>
+            <p style="color:var(--text-secondary);font-size:0.93rem;margin:0 0 12px">
+              BorrowBox does not process online card or UPI payments. After an owner approves a booking, both members exchange the agreed amount directly in person. Pickup stays blocked until <strong>both borrower and owner</strong> record their confirmations.
+            </p>
+            <div class="card-muted" style="font-size:0.84rem">
+              Security deposits are tracked in a separate ledger and settled manually with both-party confirmation.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Frequently Asked Questions -->
+    <section class="section-block landing-section reveal" id="landing-faq">
+      <div class="container" style="max-width:860px">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            <p class="section-subtitle">Key rules on role switching, manual exchanges, and location privacy</p>
+          </div>
+        </div>
+        <div class="faq-list" id="faq-accordion">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How do rental payments and deposits work?</span>
+              <i data-lucide="chevron-down" style="width:18px;height:18px"></i>
+            </button>
+            <div class="faq-panel">
+              Members exchange rental amounts and security deposits directly in person. The borrower reports the manual exchange with amount, date, time, and location, and the owner clicks "Confirm Money Received" before pickup is permitted.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>Do I need separate accounts to borrow and lend?</span>
+              <i data-lucide="chevron-down" style="width:18px;height:18px"></i>
+            </button>
+            <div class="faq-panel">
+              No. Every normal account supports both Borrower and Owner modes. Every login opens the Role Selection page first, and you can switch roles anytime from your Profile menu without losing any bookings or listings.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>When are exact pickup addresses visible?</span>
+              <i data-lucide="chevron-down" style="width:18px;height:18px"></i>
+            </button>
+            <div class="faq-panel">
+              Before booking approval, only the city and neighbourhood area are shown. Exact meetup details unlock exclusively for the approved borrower and item owner.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false">
+              <span>How is a rental completed safely?</span>
+              <i data-lucide="chevron-down" style="width:18px;height:18px"></i>
+            </button>
+            <div class="faq-panel">
+              The borrower requests return, the owner inspects item condition (recording any deduction or full refund), and both parties confirm the manual security deposit settlement before the rental transitions to COMPLETED.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Registration Call to Action -->
+    <section class="section-block landing-section reveal" style="padding-bottom:56px">
+      <div class="container">
+        <div class="card landing-cta-banner">
+          <div>
+            <span class="badge badge-mint">Join BorrowBox Today</span>
+            <h2 style="margin:10px 0 6px;font-size:clamp(1.45rem,2.6vw,2rem)">Ready to borrow what you need or share what you own?</h2>
+            <p style="margin:0;color:var(--text-secondary);max-width:560px">
+              Create your free account, choose your active role, and enter the BorrowBox marketplace in seconds.
+            </p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a href="pages/register.html" class="btn btn-primary btn-lg btn-pill" id="landing-bottom-register">Get Started</a>
+            <a href="pages/login.html" class="btn btn-outline btn-lg btn-pill" id="landing-bottom-login">Login</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 10. Professional Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--text-navy)">BorrowBox</strong> &mdash; Peer-to-peer local rentals with manual in-person exchange.
+      </div>
+      <div class="footer-links">
+        <a href="#about-borrowbox">About</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#landing-categories">Categories</a>
+        <a href="pages/login.html">Login</a>
+        <a href="pages/register.html">Get Started</a>
+        <a href="pages/admin-login.html">Admin Console</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/pages/landing.js"></script>
 </body>
 </html>

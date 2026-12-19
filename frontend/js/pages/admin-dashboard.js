@@ -472,13 +472,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   async function loadReviewSelectors() {
     const prodSelect = document.getElementById('admin-review-product-select');
     const userSelect = document.getElementById('admin-review-user-select');
+    const allOut = document.getElementById('admin-all-reviews-out');
+    if (allOut) allOut.innerHTML = '<div class="spinner-wrap"><div class="spinner"></div></div>';
     try {
-      const [prodsRes, usersRes] = await Promise.all([
+      const [prodsRes, usersRes, allRes] = await Promise.all([
         window.api.get('/admin/products?size=40'),
-        window.api.get('/admin/users?size=40')
+        window.api.get('/admin/users?size=40'),
+        window.api.get('/admin/reviews?size=25').catch(() => ({ items: [] }))
       ]);
       const prods = (prodsRes && prodsRes.items) || [];
       const users = (usersRes && usersRes.items) || [];
+      const allReviews = (allRes && allRes.items) || [];
 
       prodSelect.innerHTML = '<option value="">Select a listing...</option>' + prods.map((p) =>
         `<option value="${p.productId}">#${p.productId} — ${window.utils.escapeHtml(p.title)}</option>`
@@ -487,10 +491,38 @@ document.addEventListener('DOMContentLoaded', async () => {
       userSelect.innerHTML = '<option value="">Select a member...</option>' + users.map((u) =>
         `<option value="${u.userId}">${window.utils.escapeHtml(u.fullName)} (${window.utils.escapeHtml(u.email)})</option>`
       ).join('');
+
+      if (allOut) {
+        allOut.innerHTML = allReviews.length
+          ? `<div class="table-wrap"><table><thead><tr><th>ID</th><th>Booking</th><th>Product</th><th>Reviewer &rarr; Reviewed</th><th>Rating</th><th>Comment</th><th>Action</th></tr></thead><tbody>
+              ${allReviews.map((r) => `
+                <tr>
+                  <td>#${r.reviewId}</td>
+                  <td>#${r.bookingId}</td>
+                  <td>${window.utils.escapeHtml(r.productTitle || '')}</td>
+                  <td>${window.utils.escapeHtml(r.reviewerName)} &rarr; ${window.utils.escapeHtml(r.reviewedUserName)}</td>
+                  <td><span class="badge badge-mint">${'★'.repeat(r.rating)} (${r.rating}/5)</span></td>
+                  <td>${window.utils.escapeHtml(r.comment || '—')}</td>
+                  <td><button type="button" class="btn btn-secondary btn-sm" onclick="window.adminDeleteReview(${r.reviewId})">Remove</button></td>
+                </tr>
+              `).join('')}
+            </tbody></table></div>`
+          : '<p style="color:var(--text-secondary);margin:0">No reviews recorded across the platform yet.</p>';
+      }
     } catch (err) {
       window.utils.showToast(err.message, 'error');
     }
   }
+
+  window.adminDeleteReview = async (reviewId) => {
+    try {
+      await window.api.delete(`/admin/reviews/${reviewId}`);
+      window.utils.showToast('Review removed');
+      loadReviewSelectors();
+    } catch (err) {
+      window.utils.showToast(err.message, 'error');
+    }
+  };
 
   document.getElementById('load-prod-reviews-btn').addEventListener('click', async () => {
     const pid = document.getElementById('admin-review-product-select').value;

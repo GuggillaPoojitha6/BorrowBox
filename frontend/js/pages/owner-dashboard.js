@@ -21,7 +21,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       { label: 'Total Listings', value: data.totalListings ?? 0, icon: 'boxes' },
       { label: 'Active Listings', value: data.activeListings ?? 0, icon: 'check-circle' },
       { label: 'Pending Requests', value: data.pendingBookingRequests ?? 0, icon: 'clock' },
-      { label: 'Approved / Confirmed', value: data.approvedBookings ?? 0, icon: 'calendar-check' },
+      { label: 'Approved Bookings', value: data.approvedBookings ?? 0, icon: 'check' },
+      { label: 'Exchange Awaiting Ack.', value: data.exchangeReportsAwaitingAck ?? 0, icon: 'hand-coins' },
+      { label: 'Confirmed Bookings', value: data.confirmedBookings ?? 0, icon: 'calendar-check' },
       { label: 'Active Rentals', value: data.activeRentals ?? 0, icon: 'play-circle' },
       { label: 'Pending Returns', value: data.pendingReturns ?? 0, icon: 'rotate-ccw' },
       { label: 'Completed Rentals', value: data.completedRentals ?? 0, icon: 'award' },
@@ -66,9 +68,12 @@ document.addEventListener('DOMContentLoaded', async () => {
               Rental amount: <strong style="color:var(--accent)">${window.utils.formatCurrency(b.rentalAmount || b.totalRent)}</strong>
               ${Number(b.securityDeposit) > 0 ? ` • Deposit: ${window.utils.formatCurrency(b.securityDeposit)}` : ''}
             </div>
+            ${b.bookingStatus === 'APPROVED' && b.payment && b.payment.paymentStatus === 'BORROWER_REPORTED'
+              ? '<div class="alert alert-mint" style="margin:6px 0 0;padding:6px 10px;font-size:0.8rem">Borrower has reported the manual exchange. Verify &amp; Confirm Money Received in Booking Requests.</div>'
+              : ''}
           </div>
           <div class="booking-actions">
-            <a href="booking-requests.html" class="btn btn-outline btn-sm">Manage</a>
+            <a href="booking-requests.html" class="btn btn-outline btn-sm">${b.bookingStatus === 'APPROVED' && b.payment && b.payment.paymentStatus === 'BORROWER_REPORTED' ? 'Confirm Money Received' : 'Manage'}</a>
           </div>
         </div>
       `).join('');

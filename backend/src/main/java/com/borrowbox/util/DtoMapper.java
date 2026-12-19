@@ -215,6 +215,10 @@ public class DtoMapper {
         dto.setTotalAmount(booking.getTotalAmount());
         dto.setBorrowerMessage(booking.getBorrowerMessage());
         dto.setBookingStatus(booking.getBookingStatus());
+        dto.setProposedReturnDate(booking.getProposedReturnDate());
+        dto.setProposedReturnTime(booking.getProposedReturnTime());
+        dto.setProposedReturnLocation(booking.getProposedReturnLocation());
+        dto.setReturnRequestedAt(booking.getReturnRequestedAt());
         dto.setRequestedAt(booking.getRequestedAt());
         dto.setUpdatedAt(booking.getUpdatedAt());
 
@@ -228,6 +232,13 @@ public class DtoMapper {
                     cr.setReportId(pr.getReportId());
                     cr.setRecordedByName(pr.getRecordedBy().getFullName());
                     cr.setConditionNotes(pr.getConditionNotes());
+                    cr.setEventDate(pr.getPickupDate());
+                    cr.setEventTime(pr.getPickupTime());
+                    cr.setEventLocation(pr.getMeetingLocation());
+                    cr.setOwnerConfirmed(pr.isOwnerConfirmed());
+                    cr.setOwnerConfirmedAt(pr.getOwnerConfirmedAt());
+                    cr.setBorrowerConfirmed(pr.isBorrowerConfirmed());
+                    cr.setBorrowerConfirmedAt(pr.getBorrowerConfirmedAt());
                     cr.setPhotoUrls(pr.getPhotoUrls());
                     cr.setDamageFound(false);
                     cr.setDeductionAmount(BigDecimal.ZERO);
@@ -240,6 +251,14 @@ public class DtoMapper {
                     cr.setReportId(rr.getReportId());
                     cr.setRecordedByName(rr.getVerifiedBy().getFullName());
                     cr.setConditionNotes(rr.getConditionNotes());
+                    cr.setItemCondition(rr.getItemCondition());
+                    cr.setEventDate(rr.getReturnDate());
+                    cr.setEventTime(rr.getReturnTime());
+                    cr.setEventLocation(rr.getReturnLocation());
+                    cr.setOwnerConfirmed(rr.isOwnerConfirmed());
+                    cr.setOwnerConfirmedAt(rr.getOwnerConfirmedAt());
+                    cr.setBorrowerConfirmed(rr.isBorrowerConfirmed());
+                    cr.setBorrowerConfirmedAt(rr.getBorrowerConfirmedAt());
                     cr.setDamageFound(rr.isDamageFound());
                     cr.setDeductionAmount(rr.getDeductionAmount());
                     cr.setPhotoUrls(rr.getPhotoUrls());
@@ -283,6 +302,17 @@ public class DtoMapper {
         dto.setTransactionReference(pt.getTransactionReference());
         dto.setSimulated(pt.isSimulated());
         dto.setNotes(pt.getNotes());
+        dto.setAmountReported(pt.getAmountReported());
+        dto.setExchangeDate(pt.getExchangeDate());
+        dto.setExchangeTime(pt.getExchangeTime());
+        dto.setExchangeLocation(pt.getExchangeLocation());
+        dto.setExchangeType(pt.getExchangeType());
+        dto.setReportedByName(pt.getReportedBy() != null ? pt.getReportedBy().getFullName() : null);
+        dto.setReportedAt(pt.getReportedAt());
+        dto.setConfirmedAmount(pt.getConfirmedAmount());
+        dto.setOwnerAcknowledgementNotes(pt.getOwnerAcknowledgementNotes());
+        dto.setAcknowledgedByName(pt.getAcknowledgedBy() != null ? pt.getAcknowledgedBy().getFullName() : null);
+        dto.setAcknowledgedAt(pt.getAcknowledgedAt());
         dto.setTransactionDate(pt.getTransactionDate());
         return dto;
     }
@@ -301,6 +331,16 @@ public class DtoMapper {
         dto.setReason(dt.getReason());
         dto.setTransactionReference(dt.getTransactionReference());
         dto.setProcessedAt(dt.getProcessedAt());
+        dto.setProposedRefundAmount(dt.getProposedRefundAmount());
+        dto.setProposedDeductionAmount(dt.getProposedDeductionAmount());
+        dto.setSettlementDate(dt.getSettlementDate());
+        dto.setSettlementTime(dt.getSettlementTime());
+        dto.setSettlementLocation(dt.getSettlementLocation());
+        dto.setOwnerConfirmed(dt.isOwnerConfirmed());
+        dto.setOwnerConfirmedAt(dt.getOwnerConfirmedAt());
+        dto.setBorrowerConfirmed(dt.isBorrowerConfirmed());
+        dto.setBorrowerConfirmedAt(dt.getBorrowerConfirmedAt());
+        dto.setDisputed(dt.isDisputed());
         dto.setCreatedAt(dt.getCreatedAt());
         return dto;
     }

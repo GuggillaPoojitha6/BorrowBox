@@ -249,11 +249,21 @@ class BorrowBoxIntegrationTest {
                 .andReturn();
         bookingId2 = objectMapper.readTree(b2Res.getResponse().getContentAsString()).at("/data/bookingId").asLong();
 
-        // Owner accepts booking 1
+        // Owner accepts/approves booking 1 and both /owner/requests & /owner-requests work cleanly
+        mockMvc.perform(get("/api/bookings/owner/requests")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items", hasSize(greaterThanOrEqualTo(2))));
+
+        mockMvc.perform(get("/api/bookings/owner-requests")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items", hasSize(greaterThanOrEqualTo(2))));
+
         mockMvc.perform(patch("/api/bookings/" + bookingId1 + "/accept")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.bookingStatus").value("ACCEPTED"));
+                .andExpect(jsonPath("$.data.bookingStatus").value("APPROVED"));
 
         // Accepting overlapping booking 2 MUST fail with 409 Conflict
         mockMvc.perform(patch("/api/bookings/" + bookingId2 + "/accept")
@@ -273,7 +283,150 @@ class BorrowBoxIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.bookingStatus").value("REJECTED"));
 
-        // Owner completes booking 1
+        // Pickup MUST be blocked before manual exchange confirmation (still APPROVED)
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/pickup")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("conditionNotes", "Attempting premature pickup"))))
+                .andExpect(status().isBadRequest());
+
+        // Stage 3: Borrower reports manual exchange with date, time, location & amount
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/confirm")
+                        .header("Authorization", "Bearer " + borrowerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("amountReported", 1787.50),
+                                Map.entry("exchangeDate", LocalDate.now().toString()),
+                                Map.entry("exchangeTime", "10:30 AM"),
+                                Map.entry("exchangeLocation", "Indiranagar Metro Exit"),
+                                Map.entry("exchangeType", "CASH_IN_PERSON"),
+                                Map.entry("notes", "Handed over rental + deposit in person")
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.bookingStatus").value("APPROVED"))
+                .andExpect(jsonPath("$.data.payment.paymentStatus").value("BORROWER_REPORTED"))
+                .andExpect(jsonPath("$.data.payment.exchangeLocation").value("Indiranagar Metro Exit"));
+
+        // Duplicate borrower exchange report MUST fail
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/confirm")
+                        .header("Authorization", "Bearer " + borrowerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("notes", "Duplicate report"))))
+                .andExpect(status().isBadRequest());
+
+        // Pickup MUST still be blocked until owner acknowledges receipt
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/pickup")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("conditionNotes", "Premature before owner ack"))))
+                .andExpect(status().isBadRequest());
+
+        // Stage 4 & 5: Owner acknowledges receipt -> booking becomes CONFIRMED
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/confirm-receipt")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "confirmedAmount", 1787.50,
+                                "notes", "Counted and verified cash receipt"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.bookingStatus").value("CONFIRMED"))
+                .andExpect(jsonPath("$.data.payment.paymentStatus").value("CONFIRMED"))
+                .andExpect(jsonPath("$.data.deposit.refundStatus").value("HELD"));
+
+        // Stage 6: Owner verifies pickup handover -> ACTIVE, Borrower confirms pickup details
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/pickup")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("conditionNotes", "All accessories packed, clean oak surface"),
+                                Map.entry("pickupDate", LocalDate.now().toString()),
+                                Map.entry("pickupTime", "11:00 AM"),
+                                Map.entry("meetingLocation", "Indiranagar 100ft Rd")
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.bookingStatus").value("ACTIVE"))
+                .andExpect(jsonPath("$.data.pickupReport.ownerConfirmed").value(true));
+
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/pickup/confirm")
+                        .header("Authorization", "Bearer " + borrowerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "pickupDate", LocalDate.now().toString(),
+                                "pickupTime", "11:05 AM",
+                                "meetingLocation", "Indiranagar 100ft Rd",
+                                "notes", "Received item in clean condition"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.pickupReport.borrowerConfirmed").value(true));
+
+        // Stage 7: Borrower requests return
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/request-return")
+                        .header("Authorization", "Bearer " + borrowerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "proposedReturnDate", LocalDate.now().plusDays(1).toString(),
+                                "proposedReturnTime", "05:00 PM",
+                                "proposedReturnLocation", "Indiranagar 100ft Rd",
+                                "notes", "Ready to return on schedule"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.bookingStatus").value("RETURN_REQUESTED"));
+
+        // Stage 8: Owner verifies returned item -> RETURNED
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/verify-return")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.ofEntries(
+                                Map.entry("conditionNotes", "Returned in original clean condition"),
+                                Map.entry("itemCondition", "LIKE_NEW"),
+                                Map.entry("returnDate", LocalDate.now().toString()),
+                                Map.entry("returnTime", "05:15 PM"),
+                                Map.entry("returnLocation", "Indiranagar 100ft Rd"),
+                                Map.entry("damageFound", false),
+                                Map.entry("deductionAmount", 0)
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.bookingStatus").value("RETURNED"))
+                .andExpect(jsonPath("$.data.deposit.refundStatus").value("REFUND_PENDING"));
+
+        // Complete MUST fail while manual deposit settlement lacks both-party confirmations
+        mockMvc.perform(patch("/api/bookings/" + bookingId1 + "/complete")
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isBadRequest());
+
+        // Stage 9: Both Owner and Borrower confirm manual deposit settlement
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/deposit/settle")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "settlementOutcome", "FULL_REFUND",
+                                "deductionAmount", 0,
+                                "settlementDate", LocalDate.now().toString(),
+                                "settlementTime", "05:20 PM",
+                                "settlementLocation", "Indiranagar 100ft Rd",
+                                "reason", "Full security deposit returned in person"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.deposit.ownerConfirmed").value(true))
+                .andExpect(jsonPath("$.data.deposit.borrowerConfirmed").value(false));
+
+        mockMvc.perform(post("/api/bookings/" + bookingId1 + "/deposit/settle")
+                        .header("Authorization", "Bearer " + borrowerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "settlementOutcome", "FULL_REFUND",
+                                "deductionAmount", 0,
+                                "settlementDate", LocalDate.now().toString(),
+                                "settlementTime", "05:22 PM",
+                                "settlementLocation", "Indiranagar 100ft Rd"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.deposit.ownerConfirmed").value(true))
+                .andExpect(jsonPath("$.data.deposit.borrowerConfirmed").value(true))
+                .andExpect(jsonPath("$.data.deposit.refundStatus").value("REFUNDED"));
+
+        // Stage 10: Owner completes booking 1 after both-party deposit settlement confirmation
         mockMvc.perform(patch("/api/bookings/" + bookingId1 + "/complete")
                         .header("Authorization", "Bearer " + ownerToken))
                 .andExpect(status().isOk())
@@ -380,7 +533,12 @@ class BorrowBoxIntegrationTest {
         mockMvc.perform(get("/api/admin/reports")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.categoryStats.Furniture").value(greaterThanOrEqualTo(1)));
+                .andExpect(jsonPath("$.data.bookingStats.COMPLETED").value(greaterThanOrEqualTo(1)));
+
+        mockMvc.perform(get("/api/admin/reviews")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items", hasSize(greaterThanOrEqualTo(1))));
 
         // Logout invalidates token
         mockMvc.perform(post("/api/auth/logout")

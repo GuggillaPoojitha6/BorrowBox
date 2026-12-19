@@ -3,6 +3,7 @@ package com.borrowbox.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 
 import com.borrowbox.enums.PaymentStatus;
 
@@ -88,6 +89,41 @@ public class PaymentTransaction {
 
     @Column(name = "notes", length = 500)
     private String notes;
+
+    @Column(name = "amount_reported", precision = 10, scale = 2)
+    private BigDecimal amountReported;
+
+    @Column(name = "exchange_date")
+    private LocalDate exchangeDate;
+
+    @Column(name = "exchange_time", length = 20)
+    private String exchangeTime;
+
+    @Column(name = "exchange_location", length = 300)
+    private String exchangeLocation;
+
+    @Column(name = "exchange_type", length = 60)
+    private String exchangeType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reported_by")
+    private User reportedBy;
+
+    @Column(name = "reported_at")
+    private Instant reportedAt;
+
+    @Column(name = "confirmed_amount", precision = 10, scale = 2)
+    private BigDecimal confirmedAmount;
+
+    @Column(name = "owner_acknowledgement_notes", length = 500)
+    private String ownerAcknowledgementNotes;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "acknowledged_by")
+    private User acknowledgedBy;
+
+    @Column(name = "acknowledged_at")
+    private Instant acknowledgedAt;
 
     @Column(name = "transaction_date")
     private Instant transactionDate;
@@ -217,4 +253,37 @@ public class PaymentTransaction {
 
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+
+    public BigDecimal getAmountReported() { return amountReported; }
+    public void setAmountReported(BigDecimal amountReported) { this.amountReported = amountReported; }
+
+    public LocalDate getExchangeDate() { return exchangeDate; }
+    public void setExchangeDate(LocalDate exchangeDate) { this.exchangeDate = exchangeDate; }
+
+    public String getExchangeTime() { return exchangeTime; }
+    public void setExchangeTime(String exchangeTime) { this.exchangeTime = exchangeTime; }
+
+    public String getExchangeLocation() { return exchangeLocation; }
+    public void setExchangeLocation(String exchangeLocation) { this.exchangeLocation = exchangeLocation; }
+
+    public String getExchangeType() { return exchangeType; }
+    public void setExchangeType(String exchangeType) { this.exchangeType = exchangeType; }
+
+    public User getReportedBy() { return reportedBy; }
+    public void setReportedBy(User reportedBy) { this.reportedBy = reportedBy; }
+
+    public Instant getReportedAt() { return reportedAt; }
+    public void setReportedAt(Instant reportedAt) { this.reportedAt = reportedAt; }
+
+    public BigDecimal getConfirmedAmount() { return confirmedAmount; }
+    public void setConfirmedAmount(BigDecimal confirmedAmount) { this.confirmedAmount = confirmedAmount; }
+
+    public String getOwnerAcknowledgementNotes() { return ownerAcknowledgementNotes; }
+    public void setOwnerAcknowledgementNotes(String ownerAcknowledgementNotes) { this.ownerAcknowledgementNotes = ownerAcknowledgementNotes; }
+
+    public User getAcknowledgedBy() { return acknowledgedBy; }
+    public void setAcknowledgedBy(User acknowledgedBy) { this.acknowledgedBy = acknowledgedBy; }
+
+    public Instant getAcknowledgedAt() { return acknowledgedAt; }
+    public void setAcknowledgedAt(Instant acknowledgedAt) { this.acknowledgedAt = acknowledgedAt; }
 }

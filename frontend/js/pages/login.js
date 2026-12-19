@@ -46,14 +46,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const activeRole = localStorage.getItem('bb_active_role') || (data.user && data.user.preferredRole);
-      if (activeRole === 'OWNER') {
-        window.location.href = 'owner-dashboard.html';
-      } else if (activeRole === 'BORROWER') {
-        window.location.href = 'home.html';
-      } else {
-        window.location.href = 'role-select.html';
-      }
+      // Every normal-user login opens standalone Role Selection before entering Borrower or Owner workspace
+      window.location.href = 'role-select.html';
     } catch (err) {
       alertEl.textContent = err.message;
       alertEl.style.display = 'block';

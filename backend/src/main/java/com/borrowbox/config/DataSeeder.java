@@ -79,39 +79,63 @@ public class DataSeeder implements CommandLineRunner {
         List<Category> categories = List.of(
 
                 new Category(
-                        "Furniture",
-                        "Sofas, tables, chairs, desks and home furnishings",
-                        "armchair"
+                        "Tools & Equipment",
+                        "Cordless drills, power tool kits, ladders and workshop equipment",
+                        "wrench"
                 ),
 
                 new Category(
-                        "Appliances",
-                        "Refrigerators, washing machines and home appliances",
-                        "refrigerator"
+                        "Electronics & Gadgets",
+                        "Laptops, 4K monitors, projectors and everyday electronics",
+                        "laptop"
                 ),
 
                 new Category(
-                        "Study",
-                        "Study desks, office chairs, lamps and learning equipment",
-                        "book-open"
+                        "Cameras & Photography",
+                        "DSLR cameras, lenses, tripods, gimbals and studio lighting",
+                        "camera"
                 ),
 
                 new Category(
-                        "Kitchen",
-                        "Mixers, microwave ovens, cookware and kitchen equipment",
-                        "utensils"
+                        "Audio & Music",
+                        "Bluetooth speakers, studio microphones, mixers and instruments",
+                        "music"
                 ),
 
                 new Category(
-                        "Outdoor",
-                        "Camping tents, bicycles, travel and outdoor equipment",
+                        "Sports & Fitness",
+                        "Dumbbells, bicycles, fitness gear and home workout equipment",
+                        "dumbbell"
+                ),
+
+                new Category(
+                        "Outdoor & Travel",
+                        "Camping tents, backpacks, travel gear and adventure essentials",
                         "tent"
                 ),
 
                 new Category(
-                        "Kids",
-                        "Strollers, toys, kids bicycles and learning kits",
+                        "Party & Event Equipment",
+                        "Party lighting, PA sound systems, canopies and event accessories",
+                        "party-popper"
+                ),
+
+                new Category(
+                        "Study & Office",
+                        "Printers, ergonomic chairs, study desks and office accessories",
+                        "book-open"
+                ),
+
+                new Category(
+                        "Baby & Kids",
+                        "Baby strollers, car seats, cribs and kids activity equipment",
                         "baby"
+                ),
+
+                new Category(
+                        "Furniture & Home",
+                        "Home furnishings, sofas, tables and household appliances",
+                        "armchair"
                 )
         );
 

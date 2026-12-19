@@ -43,7 +43,7 @@ window.navbar = (function () {
     const loc = window.auth.getLocation();
     const locLabel = loc.city ? loc.city : 'Anywhere';
     const isOwner = isLoggedIn && activeRole === 'OWNER';
-    const brandTarget = isOwner ? pageUrl('owner-dashboard.html') : pageUrl('home.html');
+    const brandTarget = !isLoggedIn ? '../index.html' : (isOwner ? pageUrl('owner-dashboard.html') : pageUrl('home.html'));
 
     const borrowerLinks = `
       <a href="${pageUrl('home.html')}" class="nav-link ${activeKey === 'home' || activeKey === 'explore' ? 'active' : ''}">

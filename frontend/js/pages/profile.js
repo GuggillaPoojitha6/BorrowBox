@@ -2,6 +2,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!window.auth.requireAuth()) return;
   await window.navbar.render('profile');
 
+  const params = new URLSearchParams(window.location.search);
+  const redirectBack = params.get('redirect');
+  if (params.get('complete') === '1') {
+    window.utils.showToast('Please complete your full name, mobile number, and city before continuing.', 'error');
+  }
+
   let selectedCoords = null;
 
   function updateCoordsHint() {
@@ -121,6 +127,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       renderProfile(updated);
       window.utils.showToast('Profile saved successfully');
       window.navbar.render('profile');
+      if (redirectBack && redirectBack.startsWith(window.location.origin)) {
+        setTimeout(() => { window.location.href = redirectBack; }, 650);
+      }
     } catch (err) {
       window.utils.showToast(err.message, 'error');
     } finally {

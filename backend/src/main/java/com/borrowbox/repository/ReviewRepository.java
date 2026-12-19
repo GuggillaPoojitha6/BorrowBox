@@ -20,4 +20,5 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     long countByReviewedUserUserId(Long userId);
     long countByItemProductId(Long itemId);
+    org.springframework.data.domain.Page<Review> findAllByOrderByCreatedAtDesc(org.springframework.data.domain.Pageable pageable);
 }

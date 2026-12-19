@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
   if (!window.auth.requireAuth()) return;
+  if (!window.auth.ensureProfileComplete()) return;
   localStorage.setItem('bb_active_role', 'OWNER');
   await window.navbar.render('add-listing');
 

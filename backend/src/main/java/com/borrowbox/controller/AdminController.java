@@ -157,4 +157,17 @@ public class AdminController {
     public ResponseEntity<ApiResponse<CommonDtos.AdminReportsDto>> getReports() {
         return ResponseEntity.ok(ApiResponse.ok(adminService.getReports()));
     }
+
+    @GetMapping("/reviews")
+    public ResponseEntity<ApiResponse<ProductDtos.PagedResponse<CommonDtos.ReviewDto>>> getReviews(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "25") int size) {
+        return ResponseEntity.ok(ApiResponse.ok(adminService.getReviews(page, size)));
+    }
+
+    @DeleteMapping("/reviews/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteReview(@PathVariable Long id) {
+        adminService.deleteReview(id);
+        return ResponseEntity.ok(ApiResponse.ok("Review removed by admin", null));
+    }
 }

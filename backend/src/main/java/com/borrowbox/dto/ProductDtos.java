@@ -362,6 +362,8 @@ public final class ProductDtos {
         private long draftListings;
         private long pendingBookingRequests;
         private long approvedBookings;
+        private long exchangeReportsAwaitingAck;
+        private long confirmedBookings;
         private long activeRentals;
         private long pendingReturns;
         private long completedRentals;
@@ -381,6 +383,10 @@ public final class ProductDtos {
         public void setPendingBookingRequests(long pendingBookingRequests) { this.pendingBookingRequests = pendingBookingRequests; }
         public long getApprovedBookings() { return approvedBookings; }
         public void setApprovedBookings(long approvedBookings) { this.approvedBookings = approvedBookings; }
+        public long getExchangeReportsAwaitingAck() { return exchangeReportsAwaitingAck; }
+        public void setExchangeReportsAwaitingAck(long exchangeReportsAwaitingAck) { this.exchangeReportsAwaitingAck = exchangeReportsAwaitingAck; }
+        public long getConfirmedBookings() { return confirmedBookings; }
+        public void setConfirmedBookings(long confirmedBookings) { this.confirmedBookings = confirmedBookings; }
         public long getActiveRentals() { return activeRentals; }
         public void setActiveRentals(long activeRentals) { this.activeRentals = activeRentals; }
         public long getPendingReturns() { return pendingReturns; }

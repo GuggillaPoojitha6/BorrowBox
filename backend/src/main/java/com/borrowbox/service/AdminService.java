@@ -36,6 +36,7 @@ import com.borrowbox.repository.DisputeRepository;
 import com.borrowbox.repository.NotificationRepository;
 import com.borrowbox.repository.PaymentTransactionRepository;
 import com.borrowbox.repository.ProductRepository;
+import com.borrowbox.repository.ReviewRepository;
 import com.borrowbox.repository.UserRepository;
 import com.borrowbox.security.SecurityUtils;
 import com.borrowbox.util.DtoMapper;
@@ -53,6 +54,7 @@ public class AdminService {
     private final DepositTransactionRepository depositRepository;
     private final ConversationRepository conversationRepository;
     private final NotificationRepository notificationRepository;
+    private final ReviewRepository reviewRepository;
     private final AuditLogService auditLogService;
     private final ConversationService conversationService;
     private final DtoMapper dtoMapper;
@@ -66,6 +68,7 @@ public class AdminService {
             DepositTransactionRepository depositRepository,
             ConversationRepository conversationRepository,
             NotificationRepository notificationRepository,
+            ReviewRepository reviewRepository,
             AuditLogService auditLogService,
             ConversationService conversationService,
             DtoMapper dtoMapper) {
@@ -77,6 +80,7 @@ public class AdminService {
         this.depositRepository = depositRepository;
         this.conversationRepository = conversationRepository;
         this.notificationRepository = notificationRepository;
+        this.reviewRepository = reviewRepository;
         this.auditLogService = auditLogService;
         this.conversationService = conversationService;
         this.dtoMapper = dtoMapper;
@@ -298,5 +302,28 @@ public class AdminService {
         reports.setCategoryStats(categoryStats);
 
         return reports;
+    }
+
+    @Transactional(readOnly = true)
+    public ProductDtos.PagedResponse<CommonDtos.ReviewDto> getReviews(int page, int size) {
+        Page<com.borrowbox.entity.Review> results = reviewRepository.findAllByOrderByCreatedAtDesc(
+                PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 50)));
+        return new ProductDtos.PagedResponse<>(
+                results.getContent().stream().map(dtoMapper::toReviewDto).toList(),
+                results.getNumber(),
+                results.getSize(),
+                results.getTotalElements(),
+                results.getTotalPages(),
+                results.hasNext()
+        );
+    }
+
+    @Transactional
+    public void deleteReview(Long reviewId) {
+        com.borrowbox.entity.Review review = reviewRepository.findById(reviewId)
+                .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
+        reviewRepository.delete(review);
+        auditLogService.record("REVIEW_MODERATED", "REVIEW", reviewId,
+                "Admin removed review #" + reviewId + " on booking #" + review.getBooking().getBookingId());
     }
 }

@@ -431,6 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTimeout(() => { window.location.href = 'login.html'; }, 800);
         return;
       }
+      if (!window.auth.ensureProfileComplete()) return;
       bookBtn.disabled = true;
       bookBtn.textContent = 'Sending request...';
       try {
