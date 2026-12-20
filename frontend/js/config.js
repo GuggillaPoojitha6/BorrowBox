@@ -1,11 +1,9 @@
 // Single configurable API base URL and instant Dark-first theme persistence for BorrowBox.
 (function () {
-  const defaultOrigin =
-    window.location.protocol === 'http:' || window.location.protocol === 'https:'
        const defaultOrigin = 'https://borrowbox-seim.onrender.com';
+       const apiBase = localStorage.getItem('bb_api_base_url') || `${defaultOrigin}/api`;
       
 
-  const apiBase = localStorage.getItem('bb_api_base_url') || (defaultOrigin + '/api');
 
   window.BORROWBOX_CONFIG = {
     API_BASE_URL: apiBase.replace(/\/$/, ''),
