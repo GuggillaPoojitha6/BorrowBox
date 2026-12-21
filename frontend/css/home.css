@@ -1,3 +1,4 @@
+
 /* ==========================================================================
    Marketplace Homepage (Focused Airbnb-Inspired Experience)
    ========================================================================== */
@@ -46,7 +47,9 @@
   color: var(--text-navy);
 }
 
-.hero-headline span { color: var(--accent); }
+.hero-headline span {
+  color: var(--accent);
+}
 
 .hero-subcopy {
   margin: 12px 0 20px;
@@ -80,6 +83,7 @@
 }
 
 /* Prominent Rental Search Bar */
+
 .airbnb-search-bar {
   position: relative;
   z-index: 2;
@@ -99,7 +103,9 @@
   border-right: 1px solid var(--border);
 }
 
-.search-field:last-of-type { border-right: none; }
+.search-field:last-of-type {
+  border-right: none;
+}
 
 .search-field label {
   display: block;
@@ -127,7 +133,10 @@
 }
 
 /* Marketplace Sections */
-.section-block { padding: 34px 0 8px; }
+
+.section-block {
+  padding: 34px 0 8px;
+}
 
 .section-header {
   display: flex;
@@ -177,11 +186,26 @@
 }
 
 /* Public Landing Page Sections */
-.landing-section { padding: 48px 0 8px; }
-.landing-search-bar { grid-template-columns: 1.4fr 1fr 1fr auto; }
 
-.landing-step-card h3 { margin: 10px 0 6px; font-size: 1.04rem; }
-.landing-step-card p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
+.landing-section {
+  padding: 48px 0 8px;
+}
+
+.landing-search-bar {
+  grid-template-columns: 1.4fr 1fr 1fr auto;
+}
+
+.landing-step-card h3 {
+  margin: 10px 0 6px;
+  font-size: 1.04rem;
+}
+
+.landing-step-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
 .landing-step-num {
   display: inline-flex;
   align-items: center;
@@ -256,6 +280,8 @@
   background: var(--bg-mint-soft);
 }
 
+/* FAQ */
+
 .faq-list {
   display: flex;
   flex-direction: column;
@@ -285,8 +311,15 @@
   cursor: pointer;
 }
 
-.faq-trigger svg { transition: transform 0.2s ease; color: var(--accent); flex-shrink: 0; }
-.faq-item.open .faq-trigger svg { transform: rotate(180deg); }
+.faq-trigger svg {
+  transition: transform 0.2s ease;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.faq-item.open .faq-trigger svg {
+  transform: rotate(180deg);
+}
 
 .faq-panel {
   display: none;
@@ -296,7 +329,11 @@
   line-height: 1.55;
 }
 
-.faq-item.open .faq-panel { display: block; }
+.faq-item.open .faq-panel {
+  display: block;
+}
+
+/* Landing CTA */
 
 .landing-cta-banner {
   display: flex;
@@ -307,6 +344,124 @@
   background: var(--hero-bg);
 }
 
+/* Landing Page Navigation Fix */
+
+#landing-navbar .navbar-row-1 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#landing-navbar .nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+#landing-navbar .nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#landing-navbar .mobile-nav-drawer {
+  display: none;
+}
+
+#landing-navbar .mobile-menu-toggle {
+  display: none;
+}
+
+/* Responsive Layout */
+
 @media (max-width: 900px) {
-  .landing-search-bar { grid-template-columns: 1fr; }
+  .hero-top-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .hero-visual-card {
+    max-width: 600px;
+  }
+
+  .landing-search-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  #landing-navbar .nav-links {
+    display: none;
+  }
+
+  #landing-navbar .mobile-menu-toggle {
+    display: inline-flex;
+  }
+
+  #landing-navbar .mobile-nav-drawer.active {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 0;
+  }
+
+  #landing-navbar .mobile-nav-drawer .nav-link {
+    display: block;
+  }
+
+  .hero-headline {
+    font-size: clamp(1.8rem, 7vw, 2.4rem);
+  }
+
+  .hero-visual-caption {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .landing-cat-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .landing-benefit-img {
+    height: 150px;
+  }
+
+  .search-field {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-field:last-of-type {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-landing {
+    padding: 26px 0;
+  }
+
+  .landing-section {
+    padding: 34px 0 8px;
+  }
+
+  .hero-eyebrow {
+    font-size: 0.74rem;
+  }
+
+  .hero-subcopy {
+    font-size: 0.94rem;
+  }
+
+  .section-title {
+    font-size: 1.25rem;
+  }
+
+  .landing-cat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .landing-cta-banner {
+    gap: 16px;
+  }
 }
