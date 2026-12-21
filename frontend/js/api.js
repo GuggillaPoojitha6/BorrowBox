@@ -29,12 +29,40 @@ window.api = (function () {
       headers['Content-Type'] = 'application/json';
     }
 
-    let response;
-    try {
-      response = await fetch(url, Object.assign({}, options, { headers }));
-    } catch (networkErr) {
-      throw new Error('Unable to connect to BorrowBox backend at ' + getBaseUrl() + '. Ensure the Spring Boot server is running.');
+    
+let response;
+const maxAttempts = 7;
+const retryableRequest =
+  options.method === 'GET' ||
+  endpoint.includes('/auth/login') ||
+  endpoint.includes('/auth/admin/login');
+
+for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+  try {
+    response = await fetch(url, Object.assign({}, options, { headers }));
+
+    // Render may return a temporary error while starting.
+    if (
+      retryableRequest &&
+      [502, 503, 504].includes(response.status) &&
+      attempt < maxAttempts
+    ) {
+      await new Promise(resolve => setTimeout(resolve, 10000));
+      continue;
     }
+
+    break;
+  } catch (networkErr) {
+    if (!retryableRequest || attempt === maxAttempts) {
+      throw new Error(
+        'Unable to connect to BorrowBox backend. Render may be sleeping or unavailable. Please try again.'
+      );
+    }
+
+    await new Promise(resolve => setTimeout(resolve, 10000));
+  }
+}
+
 
     let payload = null;
     const contentType = response.headers.get('content-type') || '';
